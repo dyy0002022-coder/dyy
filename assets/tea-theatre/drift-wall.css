@@ -1,0 +1,14 @@
+.tea-opening.wrap{padding-top:clamp(20px,4vw,60px)}
+.spiral-gallery{overflow:hidden;background:#fff;padding:34px 0;display:grid;gap:16px}
+.spiral-stage{display:grid;gap:16px}
+.drift-row{overflow:hidden}
+.drift-track{display:flex;width:max-content;animation:drift 48s linear infinite;align-items:center}
+.drift-row:nth-child(2) .drift-track{animation-direction:reverse;animation-duration:54s}
+.drift-row:nth-child(3) .drift-track{animation-duration:59s}
+.drift-group{display:flex;gap:clamp(12px,2vw,30px);padding:8px clamp(12px,2vw,30px) 8px 0}
+.drift-piece{flex:none;width:clamp(105px,13vw,188px);height:clamp(100px,12vw,175px);transition:transform .2s}
+.source-pages .drift-piece img{width:100%!important;height:100%!important;max-width:100%!important;object-fit:contain!important}
+.drift-row:hover .drift-track{animation-play-state:paused}
+.drift-piece:hover{transform:translateY(-6px)}
+@keyframes drift{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.drift-track{animation:none}.drift-row{overflow-x:auto}.drift-group[aria-hidden]{display:none}}
