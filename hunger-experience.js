@@ -103,25 +103,27 @@ function attachScreenVideo(overhead) {
 function createDeviceFeeds(installation, loader) {
   const screens = [];
   const obsoleteFood = [];
-  let bowl;
   installation.traverse((object) => {
     const name = object.userData.name ?? object.name;
     if (/^FoodModel_\d+_/.test(name)) obsoleteFood.push(object);
     if (/^Screen_i(?:Phone|Pad)_\d+$/.test(name)) screens.push(object);
-    if (name === 'Single reference brass bowl') bowl = object;
   });
   obsoleteFood.forEach((object) => object.removeFromParent());
-  if (!bowl) throw new Error('Missing brass bowl in the installation');
 
-  const bowlBounds = new THREE.Box3().setFromObject(bowl);
-  const bowlCenter = bowlBounds.getCenter(new THREE.Vector3());
-  bowlCenter.y = bowlBounds.max.y;
-  const subject = bowlCenter.clone().add(new THREE.Vector3(0, .03, 0));
   const feedScene = new THREE.Scene();
   feedScene.background = new THREE.Color('#f7f7f4');
   scene.children.filter((child) => child.isLight).forEach((light) => feedScene.add(light.clone()));
   const feedModel = installation.clone();
   feedScene.add(feedModel);
+  feedScene.updateMatrixWorld(true);
+
+  // Fit food against the transformed bowl that is actually drawn in each feed.
+  const bowl = feedModel.getObjectByName('Single_reference_brass_bowl');
+  if (!bowl) throw new Error('Missing brass bowl in the device feeds');
+  const bowlBounds = new THREE.Box3().setFromObject(bowl, true);
+  const bowlCenter = bowlBounds.getCenter(new THREE.Vector3());
+  const subject = bowlCenter.clone().setY(bowlBounds.max.y);
+
   const darkScreen = new THREE.MeshBasicMaterial({ color: 0x303234 });
   const clonedScreens = new Map();
   const fixtures = [];
@@ -157,7 +159,8 @@ function createDeviceFeeds(installation, loader) {
     target.texture.offset.y = 1;
 
     const cameraFeed = new THREE.PerspectiveCamera(isPhone ? 73 : 55, aspect, .025, 12);
-    const position = screen.getWorldPosition(new THREE.Vector3());
+    const feedScreen = clonedScreens.get(screen.name);
+    const position = feedScreen.getWorldPosition(new THREE.Vector3());
     const radial = position.clone().sub(bowlCenter).setY(0).normalize();
     cameraFeed.position.copy(position).addScaledVector(radial, .20);
     cameraFeed.position.y += .08;
@@ -170,7 +173,7 @@ function createDeviceFeeds(installation, loader) {
     screen.material = new THREE.MeshBasicMaterial({
       map: target.texture, side: THREE.FrontSide, toneMapped: false,
     });
-    const station = clonedScreens.get(screen.name).parent;
+    const station = feedScreen.parent;
     const stationPosition = station.getWorldPosition(new THREE.Vector3()).setY(0);
     const hiddenInFeed = fixtures.filter((fixture) =>
       fixture.getWorldPosition(new THREE.Vector3()).setY(0).distanceTo(stationPosition) < .04);
@@ -291,6 +294,11 @@ function openFoodDetail(kind, angle = 0) {
   scene.children.filter(child => child.isLight).forEach(light => preview.add(light.clone()));
   preview.add(pivot);
 
+  previousFocus = document.activeElement;
+  controls.enabled = false;
+  controls.disconnect();
+  detailStage.append(canvas);
+
   const previewCamera = new THREE.PerspectiveCamera(38, 1, .001, 20);
   const orbit = new OrbitControls(previewCamera, canvas);
   orbit.enableDamping = true;
@@ -302,11 +310,8 @@ function openFoodDetail(kind, angle = 0) {
   previewCamera.position.set(1, .63, 1.2).setLength(radius * 4.2);
   orbit.update();
 
-  previousFocus = document.activeElement;
   document.getElementById('hunger-food-title').textContent = foodLabels[kind];
-  controls.enabled = false;
   detailViewer = { scene: preview, camera: previewCamera, controls: orbit, radius };
-  detailStage.append(canvas);
   canvas.setAttribute('aria-label', '拖动 360° 查看食物模型，滚动或捏合缩放');
   detailDialog.showModal();
   resize();
@@ -318,6 +323,7 @@ detailDialog.addEventListener('close', () => {
   detailViewer.controls.dispose();
   detailViewer = null;
   world.prepend(canvas);
+  controls.connect(canvas);
   canvas.style.touchAction = 'pan-y';
   canvas.setAttribute('aria-label', '拖动旋转 Hunger 装置');
   controls.enabled = true;
@@ -426,6 +432,7 @@ function prepareViewer() {
     installation.position.z -= center.z;
     installation.position.y -= bounds.min.y;
     scene.add(installation);
+    installation.updateWorldMatrix(true, true);
     createDeviceFeeds(installation, loader);
     installFoodDrag();
     const size = bounds.getSize(new THREE.Vector3());
