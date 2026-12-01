@@ -9,7 +9,7 @@ const detailDialog = document.getElementById('hunger-food-dialog');
 const detailStage = document.getElementById('hunger-food-stage');
 const foodPicker = document.getElementById('hunger-food-choice');
 const openFoodButton = document.getElementById('hunger-food-open');
-const foodLabels = { rice: '米饭拼盘', food: '红碗拼盘', hanbao: '汉堡拼盘', gaodian: '甜点拼盘' };
+const foodLabels = { rice: '米饭拼盘', food: '麻辣烫', hanbao: '汉堡拼盘', gaodian: '甜点拼盘' };
 const availableFoods = new Map();
 let detailViewer = null;
 let previousFocus = null;
@@ -45,6 +45,23 @@ async function loadSegmentedAsset(prefix, count, onProgress) {
     offset += chunk.byteLength;
   }
   return merged.buffer;
+}
+
+function sealBrassBowl(bowl) {
+  bowl.geometry.computeBoundingBox();
+  const center = bowl.geometry.boundingBox.getCenter(new THREE.Vector3());
+  // The source mesh has a 26 mm bore between its floor and underside.
+  const floor = .978;
+  const underside = .950;
+  const plug = new THREE.Mesh(
+    new THREE.CylinderGeometry(.0262, .0262, floor - underside + .0002, 96),
+    bowl.material,
+  );
+  plug.name = 'Brass bowl floor';
+  plug.position.set(center.x, (floor + underside) / 2, center.z);
+  plug.castShadow = bowl.castShadow;
+  plug.receiveShadow = bowl.receiveShadow;
+  bowl.add(plug);
 }
 
 function fitFoodIntoBowl(food, bowl, bowlBounds) {
@@ -154,7 +171,9 @@ function createDeviceFeeds(installation, loader) {
     screen.geometry.computeBoundingBox();
     const screenSize = screen.geometry.boundingBox.getSize(new THREE.Vector3());
     const aspect = screenSize.x / screenSize.y;
-    const target = new THREE.WebGLRenderTarget(Math.round(640 * aspect), 640);
+    const feedHeight = Math.min(1024, Math.floor(renderer.capabilities.maxTextureSize / Math.max(1, aspect)));
+    const target = new THREE.WebGLRenderTarget(Math.round(feedHeight * aspect), feedHeight, {samples: 2});
+    target.texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     target.texture.repeat.y = -1;
     target.texture.offset.y = 1;
 
@@ -278,6 +297,46 @@ function installFoodDrag() {
   });
 }
 
+function loadOriginalColorMaps(model, kind, viewer) {
+  const materials = new Map();
+  const maps = new Map();
+  model.traverse(object => {
+    if (!object.isMesh) return;
+    const upgrade = material => {
+      const sourceMap = material.map;
+      if (!sourceMap?.name) return material;
+      if (!materials.has(material)) {
+        const copy = material.clone();
+        materials.set(material, copy);
+        viewer.materials.add(copy);
+        if (!maps.has(sourceMap)) maps.set(sourceMap, []);
+        maps.get(sourceMap).push(copy);
+      }
+      return materials.get(material);
+    };
+    object.material = Array.isArray(object.material) ? object.material.map(upgrade) : upgrade(object.material);
+  });
+
+  const loader = new THREE.TextureLoader();
+  for (const [sourceMap, users] of maps) {
+    const file = encodeURIComponent(sourceMap.name) + '.webp';
+    loader.loadAsync('assets/hunger-media/food-hd/' + kind + '/' + file).then(original => {
+      if (detailViewer === viewer) {
+        const map = sourceMap.clone();
+        map.source = original.source;
+        map.anisotropy = Math.min(12, renderer.capabilities.getMaxAnisotropy());
+        map.needsUpdate = true;
+        viewer.textures.add(map);
+        for (const material of users) {
+          material.map = map;
+          material.needsUpdate = true;
+        }
+      }
+      original.dispose();
+    }).catch(error => console.warn('Hunger detail texture unavailable:', file, error));
+  }
+}
+
 function openFoodDetail(kind, angle = 0) {
   const food = availableFoods.get(kind);
   if (!food || detailViewer) return;
@@ -311,7 +370,11 @@ function openFoodDetail(kind, angle = 0) {
   orbit.update();
 
   document.getElementById('hunger-food-title').textContent = foodLabels[kind];
-  detailViewer = { scene: preview, camera: previewCamera, controls: orbit, radius };
+  detailViewer = {
+    scene: preview, camera: previewCamera, controls: orbit, radius,
+    materials: new Set(), textures: new Set(),
+  };
+  loadOriginalColorMaps(model, kind, detailViewer);
   canvas.setAttribute('aria-label', '拖动 360° 查看食物模型，滚动或捏合缩放');
   detailDialog.showModal();
   resize();
@@ -321,6 +384,8 @@ openFoodButton.addEventListener('click', () => openFoodDetail(foodPicker.value))
 detailDialog.addEventListener('close', () => {
   if (!detailViewer) return;
   detailViewer.controls.dispose();
+  for (const material of detailViewer.materials) material.dispose();
+  for (const texture of detailViewer.textures) texture.dispose();
   detailViewer = null;
   world.prepend(canvas);
   controls.connect(canvas);
@@ -337,7 +402,7 @@ function resize() {
   const width = viewport.clientWidth;
   const height = viewport.clientHeight;
   if (!width || !height) return;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.8));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, detailViewer ? 2.5 : 2));
   renderer.setSize(width, height, false);
   const currentCamera = detailViewer?.camera ?? camera;
   currentCamera.aspect = width / height;
@@ -432,6 +497,8 @@ function prepareViewer() {
     installation.position.z -= center.z;
     installation.position.y -= bounds.min.y;
     scene.add(installation);
+    const brassBowl = installation.getObjectByName('Single_reference_brass_bowl');
+    if (brassBowl?.isMesh) sealBrassBowl(brassBowl);
     installation.updateWorldMatrix(true, true);
     createDeviceFeeds(installation, loader);
     installFoodDrag();

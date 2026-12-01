@@ -1,5 +1,5 @@
 .hunger-intro{position:relative;width:100%;height:100svh;min-height:520px;max-height:1100px;overflow:hidden;background:#f7f7f4;color:#181817;isolation:isolate}
-.hunger-intro__video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#f7f7f4}
+.hunger-intro__video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#090909}
 .hunger-intro__controls{position:absolute;z-index:1;left:clamp(20px,5vw,76px);right:clamp(20px,5vw,76px);bottom:clamp(54px,8vh,92px);display:flex;justify-content:space-between;align-items:center;gap:18px}
 .hunger-intro__controls button{border:1px solid rgba(255,255,255,.72);border-radius:999px;padding:13px 20px;background:rgba(20,20,19,.62);backdrop-filter:blur(10px);color:#fff;font:500 11px/1.2 var(--font-sans,Arial,sans-serif);letter-spacing:.12em;cursor:pointer}
 .hunger-intro__controls button:hover{background:#181817}
@@ -78,4 +78,17 @@
   .hunger-world__actions a, .hunger-world__zoom button,
   .hunger-world__foods select, .hunger-world__foods button { font-size: 12px; padding: 7px; }
   .hunger-world__hint { left: auto; max-width: 245px; }
+}
+
+.hunger-gallery__film {
+  box-sizing: border-box;
+  max-width: 1440px;
+  margin: clamp(16px, 2.4vw, 36px) auto 0;
+  padding-inline: clamp(18px, 5vw, 84px);
+}
+.hunger-gallery__film a { font-size: clamp(14px, 1.25vw, 17px); }
+@media (max-width: 650px) {
+  .hunger-intro { height: auto; min-height: 0; aspect-ratio: 16 / 9; }
+  .hunger-intro__controls { bottom: 14px; }
+  .hunger-intro__caption { top: 12px; bottom: auto; }
 }

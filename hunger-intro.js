@@ -16,9 +16,6 @@
     const bounds = video.getBoundingClientRect();
     if (bounds.bottom > 0 && bounds.top < innerHeight) enterInstallation();
   });
-  video.addEventListener('playing', () => {
-    caption.textContent = '';
-  });
   sound.addEventListener('click', () => {
     video.muted = !video.muted;
     sound.setAttribute('aria-pressed', String(!video.muted));
@@ -26,10 +23,69 @@
     video.play().catch(() => {});
   });
 
-  function showVideoError() {
-    caption.textContent = '开场影片暂时无法播放，可进入装置。';
+
+  const original = 'assets/hunger-media/opening-v8.mp4';
+  const backup = 'assets/hunger-media/hunger-opening-web.mp4';
+  let usingBackup = false;
+  let resumeAt = 0;
+  let skipped = false;
+  enter.addEventListener('click', () => { skipped = true; });
+
+  function playSource(source) {
+    if (skipped) return;
+    video.src = source;
+    video.play().catch(() => {});
   }
-  video.addEventListener('error', showVideoError);
-  if (video.error) showVideoError();
-  else if (!video.paused) caption.textContent = '';
+
+  function startBackup() {
+    if (usingBackup || skipped) return;
+    usingBackup = true;
+    resumeAt = video.currentTime || 0;
+    caption.textContent = '原画暂时无法加载，正在播放备用版本。';
+    playSource(backup);
+  }
+
+  video.addEventListener('loadedmetadata', () => {
+    if (resumeAt > 0 && resumeAt < video.duration) video.currentTime = resumeAt;
+  });
+  video.addEventListener('playing', () => {
+    caption.textContent = usingBackup ? '备用画质' : '';
+  });
+  video.addEventListener('error', () => {
+    if (!usingBackup) startBackup();
+    else caption.textContent = '开场影片暂时无法播放，可进入装置。';
+  });
+
+  async function startOriginal() {
+    const workers = navigator.serviceWorker;
+    if (!workers) return startBackup();
+    const workerURL = new URL('hunger-video-worker.js?v=8', document.baseURI);
+    const isReady = () => workers.controller?.scriptURL === workerURL.href;
+    try {
+      if (!isReady()) {
+        await workers.register(workerURL.href);
+        if (!isReady()) {
+          await new Promise((resolve, reject) => {
+            const onChange = () => {
+              if (!isReady()) return;
+              clearTimeout(timeout);
+              workers.removeEventListener('controllerchange', onChange);
+              resolve();
+            };
+            const timeout = setTimeout(() => {
+              workers.removeEventListener('controllerchange', onChange);
+              reject(new Error('No controller for the original film'));
+            }, 5000);
+            workers.addEventListener('controllerchange', onChange);
+            onChange();
+          });
+        }
+      }
+      playSource(original);
+    } catch (error) {
+      console.warn('Original Hunger film could not start', error);
+      startBackup();
+    }
+  }
+  startOriginal();
 })();
