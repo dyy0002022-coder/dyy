@@ -1,4 +1,6 @@
 (async () => {
+  const localise = (zh, en) => document.documentElement.lang === 'en' ? en : zh;
+
   const video = document.querySelector('[data-manual-opening]');
   const status = document.querySelector('[data-opening-status]');
   if (!video || !status) return;
@@ -16,8 +18,8 @@
     }
     video.src = './living-opening-hd.mp4';
     video.addEventListener('loadedmetadata', () => { status.hidden = true; }, { once: true });
-    video.addEventListener('error', () => { status.hidden = false; status.textContent = '高清开场视频加载失败，请刷新重试。'; }, { once: true });
+    video.addEventListener('error', () => { status.hidden = false; status.textContent = localise('高清开场视频加载失败，请刷新重试。', 'The high-definition opening film could not load. Refresh to try again.'); }, { once: true });
   } catch {
-    status.textContent = '高清开场视频加载失败，请刷新重试。';
+    status.textContent = localise('高清开场视频加载失败，请刷新重试。', 'The high-definition opening film could not load. Refresh to try again.');
   }
 })();

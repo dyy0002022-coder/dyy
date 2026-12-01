@@ -1,4 +1,6 @@
 (() => {
+  const localise = (zh, en) => document.documentElement.lang === 'en' ? en : zh;
+
   const video = document.getElementById('hunger-intro-video');
   const caption = document.getElementById('hunger-intro-caption');
   const sound = document.getElementById('hunger-music-toggle');
@@ -19,7 +21,7 @@
   sound.addEventListener('click', () => {
     video.muted = !video.muted;
     sound.setAttribute('aria-pressed', String(!video.muted));
-    sound.textContent = video.muted ? '开启声音 · SOUND ON' : '关闭声音 · SOUND OFF';
+    sound.textContent = video.muted ? localise('开启声音 · SOUND ON', 'Unmute') : localise('关闭声音 · SOUND OFF', 'Mute');
     video.play().catch(() => {});
   });
 
@@ -41,7 +43,7 @@
     if (usingBackup || skipped) return;
     usingBackup = true;
     resumeAt = video.currentTime || 0;
-    caption.textContent = '原画暂时无法加载，正在播放备用版本。';
+    caption.textContent = localise('原画暂时无法加载，正在播放备用版本。', 'The original-quality film is unavailable. Playing the lower-resolution version.');
     playSource(backup);
   }
 
@@ -49,11 +51,11 @@
     if (resumeAt > 0 && resumeAt < video.duration) video.currentTime = resumeAt;
   });
   video.addEventListener('playing', () => {
-    caption.textContent = usingBackup ? '备用画质' : '';
+    caption.textContent = usingBackup ? localise('备用画质', 'Lower-resolution version') : '';
   });
   video.addEventListener('error', () => {
     if (!usingBackup) startBackup();
-    else caption.textContent = '开场影片暂时无法播放，可进入装置。';
+    else caption.textContent = localise('开场影片暂时无法播放，可进入装置。', 'The opening film is unavailable. You can still enter the installation.');
   });
 
   async function startOriginal() {

@@ -9,7 +9,8 @@ const detailDialog = document.getElementById('hunger-food-dialog');
 const detailStage = document.getElementById('hunger-food-stage');
 const foodPicker = document.getElementById('hunger-food-choice');
 const openFoodButton = document.getElementById('hunger-food-open');
-const foodLabels = { rice: '米饭拼盘', food: '麻辣烫', hanbao: '汉堡拼盘', gaodian: '甜点拼盘' };
+const localise = (zh, en) => document.documentElement.lang === 'en' ? en : zh;
+const foodLabels = { rice: () => localise('米饭拼盘', 'Rice platter'), food: () => localise('麻辣烫', 'Malatang'), hanbao: () => localise('汉堡拼盘', 'Burger platter'), gaodian: () => localise('甜点拼盘', 'Dessert platter') };
 const availableFoods = new Map();
 let detailViewer = null;
 let previousFocus = null;
@@ -369,13 +370,13 @@ function openFoodDetail(kind, angle = 0) {
   previewCamera.position.set(1, .63, 1.2).setLength(radius * 4.2);
   orbit.update();
 
-  document.getElementById('hunger-food-title').textContent = foodLabels[kind];
+  document.getElementById('hunger-food-title').textContent = foodLabels[kind]();
   detailViewer = {
     scene: preview, camera: previewCamera, controls: orbit, radius,
     materials: new Set(), textures: new Set(),
   };
   loadOriginalColorMaps(model, kind, detailViewer);
-  canvas.setAttribute('aria-label', '拖动 360° 查看食物模型，滚动或捏合缩放');
+  canvas.setAttribute('aria-label', localise('拖动 360° 查看食物模型，滚动或捏合缩放', 'Drag to rotate the food model. Scroll or pinch to zoom.'));
   detailDialog.showModal();
   resize();
 }
@@ -390,7 +391,7 @@ detailDialog.addEventListener('close', () => {
   world.prepend(canvas);
   controls.connect(canvas);
   canvas.style.touchAction = 'pan-y';
-  canvas.setAttribute('aria-label', '拖动旋转 Hunger 装置');
+  canvas.setAttribute('aria-label', localise('拖动旋转 Hunger 装置', 'Drag to rotate the Hunger installation'));
   controls.enabled = true;
   resize();
   previousFocus?.focus({ preventScroll: true });
@@ -476,7 +477,7 @@ function prepareViewer() {
 
   const loader = new GLTFLoader();
   const installationPromise = loadSegmentedAsset('eating-installation-web', 12, (loaded, total) => {
-    status.textContent = `正在载入 3D 装置… ${Math.round(loaded / total * 100)}%`;
+    status.textContent = `${localise('正在载入 3D 装置…', 'Loading the 3D installation…')} ${Math.round(loaded / total * 100)}%`;
   }).then((data) => loader.parseAsync(data, 'assets/hunger-media/'));
 
   Promise.all([installationPromise, loader.loadAsync('assets/hunger-media/hunger-overhead-v7.glb')])
@@ -528,7 +529,7 @@ function prepareViewer() {
 }
 
 function showModelError(error) {
-  status.textContent = '暂时无法载入 3D 装置，可继续浏览项目介绍';
+  status.textContent = localise('暂时无法载入 3D 装置，可继续浏览项目介绍', 'The 3D installation could not load. You can still read about the project.');
   console.error('Hunger installation failed to load', error);
 }
 
