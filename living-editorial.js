@@ -19,7 +19,7 @@
  });
  const hero=document.querySelector('.hero-film'),motion=document.querySelector('.hero-motion-toggle');let motionOff=reduced.matches,heroVisible=true;
  function syncHero(){if(motionOff||!heroVisible||document.hidden)hero.pause();else hero.play().catch(()=>{});motion.textContent=hero.paused?'▶':'Ⅱ';motion.setAttribute('aria-pressed',String(motionOff))}
- hero.muted=true;hero.addEventListener('play',()=>{motion.textContent='Ⅱ'});hero.addEventListener('pause',()=>{motion.textContent='▶'});motion.onclick=()=>{motionOff=!motionOff;syncHero()};reduced.addEventListener('change',()=>{motionOff=reduced.matches;syncHero()});document.addEventListener('visibilitychange',syncHero);new IntersectionObserver(entries=>{heroVisible=entries[0].isIntersecting;syncHero()}).observe(hero);syncHero();
+ if (hero && motion && !hero.hasAttribute('data-manual-opening')) { hero.muted=true;hero.addEventListener('play',()=>{motion.textContent='Ⅱ'});hero.addEventListener('pause',()=>{motion.textContent='▶'});motion.onclick=()=>{motionOff=!motionOff;syncHero()};reduced.addEventListener('change',()=>{motionOff=reduced.matches;syncHero()});document.addEventListener('visibilitychange',syncHero);new IntersectionObserver(entries=>{heroVisible=entries[0].isIntersecting;syncHero()}).observe(hero);syncHero(); }
  const audio=document.querySelector('#living-ambience'),toggle=document.querySelector('.ambience-toggle');
  let eligible=false,disabled=false,fade=0,generation=0;const playing=new Set();
  const english=()=>document.documentElement.lang.startsWith('en');
@@ -28,7 +28,7 @@
  async function start(){if(!eligible||disabled||playing.size||document.hidden)return;const gen=++generation;audio.volume=0;toggle.hidden=false;try{await audio.play();if(gen!==generation)return;label();const beginning=performance.now();function step(t){if(gen!==generation)return;audio.volume=.12*Math.min(1,(t-beginning)/4500);if(t-beginning<4500)fade=requestAnimationFrame(step)}fade=requestAnimationFrame(step)}catch{label()}}
  function videoPlaying(key){playing.add(key);stop()}
  function videoEnded(key){playing.delete(key);eligible=true;toggle.hidden=false;start()}
- document.querySelectorAll('video:not(.hero-film)').forEach(video=>{video.addEventListener('play',()=>videoPlaying(video));video.addEventListener('pause',()=>playing.delete(video));video.addEventListener('ended',()=>videoEnded(video))});
+ document.querySelectorAll('video:not(.hero-film), video[data-manual-opening]').forEach(video=>{video.addEventListener('play',()=>videoPlaying(video));video.addEventListener('pause',()=>playing.delete(video));video.addEventListener('ended',()=>videoEnded(video))});
  eligible=true;start();
  function unlockAmbience(e){if(e.target.closest('button,video,a,input,select'))return;if(!disabled&&audio.paused)start()}
  document.addEventListener('pointerdown',unlockAmbience,{passive:true});
