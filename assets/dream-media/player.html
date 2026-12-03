@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>《莲影茶语》 · Dream of Tea Plantation</title>
+<style>
+  html, body { width: 100%; height: 100%; margin: 0; background: #171613; }
+  video { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .message { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center;
+    gap: 12px; padding: 20px; color: #f8f7f3; background: #171613b8; text-align: center;
+    font: 14px/1.5 system-ui, sans-serif; }
+  .message[hidden] { display: none; }
+  .message p { margin: 0; }
+  .message button { padding: 6px 12px; border: 1px solid currentColor; border-radius: 4px;
+    color: inherit; background: #171613; font: inherit; cursor: pointer; }
+</style>
+<script defer src="player.js?v=20261201-nov29"></script>
+</head><body>
+<video id="opening" controls playsinline preload="metadata" poster="nov29-poster.jpg"
+  aria-label="《莲影茶语》原版影片 / Original film">
+  浏览器暂不支持视频播放。 / This browser does not support video playback.
+</video>
+<div class="message" id="film-message" hidden>
+  <p id="film-error" role="status">影片暂时无法加载。 / The film could not load.</p>
+  <button type="button" id="film-retry">重试 / Retry</button>
+</div>
+</body></html>
