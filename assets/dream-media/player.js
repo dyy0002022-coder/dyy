@@ -2,10 +2,30 @@
   const video = document.getElementById('opening');
   const message = document.getElementById('film-message');
   const retry = document.getElementById('film-retry');
+  const sound = document.getElementById('film-sound');
+  const fullFilm = new URLSearchParams(location.search).get('view') === 'full';
   const workers = navigator.serviceWorker;
   const workerURL = new URL('video-worker.js?v=20261201-nov29', document.baseURI);
 
-  const showError = () => { message.hidden = false; };
+  const updateSound = () => {
+    sound.textContent = video.muted ? '开启声音 / Sound on' : '关闭声音 / Sound off';
+  };
+
+  const showError = () => {
+    sound.hidden = true;
+    message.hidden = false;
+  };
+  video.addEventListener('loadedmetadata', () => {
+    sound.hidden = fullFilm;
+    updateSound();
+  });
+  video.addEventListener('volumechange', updateSound);
+  sound.addEventListener('click', () => {
+    const enable = video.muted;
+    video.muted = !enable;
+    updateSound();
+    if (enable) video.play().catch(() => {});
+  });
   video.addEventListener('error', showError);
   retry.addEventListener('click', () => start());
 
@@ -36,11 +56,23 @@
           });
         }
       }
-      const autoplay = !matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (autoplay) video.muted = true;
+      const autoplay = !fullFilm && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      video.defaultMuted = false;
+      video.muted = !fullFilm;
       video.src = 'nov29-original.mp4';
       video.load();
-      if (autoplay) video.play().catch(() => {});
+      if (autoplay) {
+        video.muted = false;
+        try {
+          await video.play();
+        } catch (error) {
+          if (error.name === 'NotAllowedError' && !video.muted) {
+            video.muted = true;
+            await video.play().catch(() => {});
+          }
+        }
+      }
+      updateSound();
     } catch (error) {
       console.error(error);
       showError();

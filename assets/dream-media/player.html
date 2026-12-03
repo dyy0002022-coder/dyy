@@ -6,6 +6,10 @@
 <style>
   html, body { width: 100%; height: 100%; margin: 0; background: #171613; }
   video { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .sound-toggle { position: absolute; top: 12px; left: 12px; padding: 7px 12px;
+    border: 1px solid #ffffff90; border-radius: 999px; color: #fff; background: #171613c9;
+    font: 13px/1.35 system-ui, sans-serif; cursor: pointer; }
+  .sound-toggle:hover, .sound-toggle:focus-visible { background: #171613; }
   .message { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center;
     gap: 12px; padding: 20px; color: #f8f7f3; background: #171613b8; text-align: center;
     font: 14px/1.5 system-ui, sans-serif; }
@@ -14,12 +18,13 @@
   .message button { padding: 6px 12px; border: 1px solid currentColor; border-radius: 4px;
     color: inherit; background: #171613; font: inherit; cursor: pointer; }
 </style>
-<script defer src="player.js?v=20261203-autoplay"></script>
+<script defer src="player.js?v=20261203-sound"></script>
 </head><body>
 <video id="opening" controls muted playsinline preload="auto" poster="nov29-poster.jpg"
   aria-label="《莲影茶语》原版影片 / Original film">
   浏览器暂不支持视频播放。 / This browser does not support video playback.
 </video>
+<button type="button" id="film-sound" class="sound-toggle" hidden>开启声音 / Sound on</button>
 <div class="message" id="film-message" hidden>
   <p id="film-error" role="status">影片暂时无法加载。 / The film could not load.</p>
   <button type="button" id="film-retry">重试 / Retry</button>
