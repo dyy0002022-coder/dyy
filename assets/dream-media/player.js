@@ -36,8 +36,11 @@
           });
         }
       }
+      const autoplay = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (autoplay) video.muted = true;
       video.src = 'nov29-original.mp4';
       video.load();
+      if (autoplay) video.play().catch(() => {});
     } catch (error) {
       console.error(error);
       showError();
