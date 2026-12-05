@@ -1,27 +1,143 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Selected Works — Yingying Dong</title>
-<meta name="description" content="Selected works by Yingying Dong, visual and cross-media designer. Five projects in moving image, visual research and spatial installation.">
-<link rel="icon" href="favicon.svg">
-<meta property="og:title" content="Yingying Dong · Selected Works">
-<meta property="og:description" content="A portfolio of visual research, moving image and spatial installation.">
-<meta property="og:image" content="https://dyy0002022-coder.github.io/dyy/assets/living-hands.webp">
-<style>
-:root{color-scheme:light;background:#f5f5f0;color:#24271f;font:16px/1.55 system-ui,sans-serif}
-*{box-sizing:border-box}body{max-width:900px;margin:auto;padding:clamp(20px,6vw,72px)}
-a{color:inherit;text-underline-offset:4px}a:focus-visible{outline:2px solid;outline-offset:4px}
-header{border-bottom:1px solid #b6b8ae;padding-bottom:25px}h1{font:clamp(42px,8vw,82px)/1.05 'Big Caslon',Georgia,serif;margin:16px 0}
-header p{margin:8px 0}nav{display:flex;gap:10px 24px;flex-wrap:wrap;margin-top:20px}h2{font-size:1rem;margin:30px 0 10px}
-ul{list-style:none;padding:0;margin:0}.project{display:block;text-decoration:none;padding:15px 0;border-bottom:1px solid #d2d4ca}
-.project:hover strong{text-decoration:underline}.project strong{display:block;font:clamp(21px,4vw,31px)/1.2 'Big Caslon',Georgia,serif}
-.project span{display:block;margin-top:4px;font-size:.875rem}footer{padding-top:26px;overflow-wrap:anywhere}
-</style></head><body>
-<header><p lang="zh-CN">董盈盈 · 作品集</p><h1>Yingying Dong</h1><p>Visual and cross-media designer</p>
-<nav aria-label="Portfolio navigation"><a href="about.html?lang=en">About / 关于</a><a href="mailto:dyy0002022@163.com">Email / 联系</a><a href="index.html#works">Interactive portfolio / 交互首页</a></nav></header>
-<main><h2>Selected works / 精选项目</h2><ul><li><a class="project" href="living-in-repetition.html?lang=en"><strong>Living in Repetition ↗</strong><span>Two-channel documentary installation</span></a></li>
-<li><a class="project" href="tea-fragrance.html?lang=en"><strong>Tea Fragrance in the Air ↗</strong><span>Multi-channel moving image and mixed-media installation</span></a></li>
-<li><a class="project" href="images-in-the-mirror.html?lang=en"><strong>Images in the Mirror ↗</strong><span>Archive-based mixed-media installation</span></a></li>
-<li><a class="project" href="hunger.html?lang=en"><strong>Hunger ↗</strong><span>Moving image and augmented reality installation</span></a></li>
-<li><a class="project" href="dream-of-tea-plantation.html?lang=en"><strong>Dream of Tea Plantation ↗</strong><span>Participatory performance and interactive installation</span></a></li></ul></main>
-<footer><a href="mailto:dyy0002022@163.com">dyy0002022@163.com</a></footer>
-</body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f4ed">
+  <title>Yingying Dong — Selected Works</title>
+  <meta name="description" content="Selected projects in visual research, moving image and spatial installation by designer Yingying Dong.">
+  <meta property="og:title" content="Yingying Dong — Selected Works">
+  <meta property="og:description" content="Visual research, moving image and spatial installation.">
+  <meta property="og:image" content="https://dyy0002022-coder.github.io/dyy/assets/living-hands.webp">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #f5f4ed;
+      --ink: #22241d;
+      --muted: #50564b;
+      --line: #c8cabe;
+      --serif: "Big Caslon", "Iowan Old Style", Georgia, serif;
+      --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      font: 16px/1.6 var(--sans);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    a { color: inherit; text-underline-offset: .24em; }
+    a:focus-visible { outline: 2px solid #435444; outline-offset: 5px; }
+    h1, h2, h3, p { margin: 0; }
+    .shell { width: min(calc(100% - clamp(40px, 9vw, 144px)), 1360px); margin-inline: auto; }
+    .skip { position: absolute; left: 20px; top: 10px; z-index: 3; padding: 5px 10px; background: var(--paper); transform: translateY(-160%); }
+    .skip:focus { transform: none; }
+    .top { min-height: 75px; display: flex; gap: 12px 24px; flex-wrap: wrap; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); padding-block: 12px; }
+    .signature { font-size: .76rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; }
+    .top nav, .contact-links { display: flex; flex-wrap: wrap; gap: 6px clamp(16px, 3vw, 36px); }
+    .top a, .contact-links a { display: inline-flex; align-items: center; min-height: 34px; }
+    .top nav a { font-size: .875rem; text-decoration: none; }
+    .top nav a:hover, .top nav a:focus-visible { text-decoration: underline; }
+    .feature { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: center; gap: clamp(28px, 6vw, 92px); padding-block: clamp(44px, 7vw, 115px) clamp(48px, 6vw, 95px); }
+    h1 { font: clamp(57px, 7.4vw, 116px)/.91 var(--serif); letter-spacing: -.055em; }
+    .name-zh { margin-top: 22px; font-size: .875rem; letter-spacing: .16em; }
+    .role { margin-top: 16px; font-size: clamp(16px, 1.65vw, 22px); }
+    .intro { margin-top: 7px; max-width: 34ch; color: var(--muted); }
+    .work { min-width: 0; }
+    .work a { display: block; text-decoration: none; }
+    .frame { display: block; overflow: hidden; aspect-ratio: 16 / 10; background: #e4e3da; margin-bottom: 15px; }
+    .feature .frame { aspect-ratio: 16 / 10; }
+    .frame img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .24s ease-out; }
+    .dream .frame img { object-fit: contain; }
+    .work-heading { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+    .work-heading strong { font: clamp(24px, 3vw, 43px)/1.06 var(--serif); letter-spacing: -.027em; }
+    .arrow { font-size: 1.2rem; }
+    .work a:hover .work-heading strong, .work a:focus-visible .work-heading strong { text-decoration: underline; text-decoration-thickness: 1px; }
+    @media (hover:hover) { .work a:hover img { transform: scale(1.025); } }
+    .work p { margin-top: 6px; color: var(--muted); font-size: .875rem; }
+    .projects { border-top: 1px solid var(--line); padding-block: 18px clamp(48px, 7vw, 90px); }
+    .projects h2 { font-weight: 600; font-size: .78rem; letter-spacing: .1em; text-transform: uppercase; margin-bottom: clamp(19px, 3vw, 39px); }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(30px, 5vw, 70px) clamp(24px, 4vw, 68px); }
+    .contact { border-top: 1px solid var(--line); padding-block: 24px 42px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 28px; align-items: center; }
+    .contact h2 { font: clamp(24px, 3vw, 38px)/1.05 var(--serif); letter-spacing: -.02em; }
+    .contact a { overflow-wrap: anywhere; }
+    @media (max-width: 710px) {
+      .top { min-height: 63px; }
+      .feature { grid-template-columns: minmax(0,1fr); }
+      h1 br { display: none; }
+      .name-zh { margin-top: 14px; }
+      .role { margin-top: 10px; }
+    }
+    @media (max-width: 540px) { .grid { grid-template-columns: minmax(0,1fr); } }
+    @media (max-width: 360px) { h1 { font-size: 49px; } }
+    @media (prefers-reduced-motion: reduce) { .frame img { transition: none; } .work a:hover img { transform: none; } }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top shell">
+    <p class="signature">Yingying Dong</p>
+    <nav aria-label="Portfolio">
+      <a href="about.html?lang=en">About</a>
+      <a href="#contact">Contact</a>
+      <a href="index.html#works">Interactive portfolio ↗</a>
+    </nav>
+  </header>
+  <main class="shell" id="main">
+    <section class="feature" aria-labelledby="name">
+      <div class="identity">
+        <h1 id="name">Yingying <br>Dong</h1>
+        <p class="name-zh" lang="zh-CN">董盈盈</p>
+        <p class="role">Visual and cross-media designer</p>
+        <p class="intro">Visual research, moving image and spatial installation.</p>
+      </div>
+      <article class="work">
+        <a href="living-in-repetition.html?lang=en">
+          <span class="frame"><img src="assets/living-hands.webp" width="2000" height="1118" alt="A tea picker holding fresh leaves" fetchpriority="high" decoding="async"></span>
+          <h2 class="work-heading"><strong>Living in Repetition</strong><span class="arrow" aria-hidden="true">↗</span></h2>
+        </a>
+        <p>Two-channel documentary installation</p>
+      </article>
+    </section>
+    <section class="projects" aria-labelledby="works-heading">
+      <h2 id="works-heading">Selected works</h2>
+      <div class="grid">
+        <article class="work">
+          <a href="tea-fragrance.html?lang=en">
+            <span class="frame"><img src="assets/tea-install.webp" width="1800" height="1118" alt="Installation display from Tea Fragrance in the Air" loading="lazy" decoding="async"></span>
+            <h3 class="work-heading"><strong>Tea Fragrance in the Air</strong><span class="arrow" aria-hidden="true">↗</span></h3>
+          </a>
+          <p>Multi-channel moving image and mixed-media installation</p>
+        </article>
+        <article class="work">
+          <a href="images-in-the-mirror.html?lang=en">
+            <span class="frame"><img src="assets/mirror.webp" width="1800" height="1226" alt="Archival images and objects displayed in the installation" loading="lazy" decoding="async"></span>
+            <h3 class="work-heading"><strong>Images in the Mirror</strong><span class="arrow" aria-hidden="true">↗</span></h3>
+          </a>
+          <p>Archive-based mixed-media installation</p>
+        </article>
+        <article class="work">
+          <a href="hunger.html?lang=en">
+            <span class="frame"><img src="assets/hunger-install.webp" width="1800" height="1140" alt="Screens on stands surrounding a gold-coloured bowl" loading="lazy" decoding="async"></span>
+            <h3 class="work-heading"><strong>Hunger</strong><span class="arrow" aria-hidden="true">↗</span></h3>
+          </a>
+          <p>Moving image and augmented reality installation</p>
+        </article>
+        <article class="work dream">
+          <a href="dream-of-tea-plantation.html?lang=en">
+            <span class="frame"><img src="assets/dream.webp" width="1656" height="1500" alt="Puppet theatre installation from Dream of Tea Plantation" loading="lazy" decoding="async"></span>
+            <h3 class="work-heading"><strong>Dream of Tea Plantation</strong><span class="arrow" aria-hidden="true">↗</span></h3>
+          </a>
+          <p>Participatory performance and interactive installation</p>
+        </article>
+      </div>
+    </section>
+  </main>
+  <footer class="contact shell" id="contact">
+    <h2>Get in touch</h2>
+    <div class="contact-links">
+      <a href="mailto:dyy0002022@163.com">dyy0002022@163.com ↗</a>
+      <a href="about.html?lang=en">About Yingying ↗</a>
+    </div>
+  </footer>
+</body>
+</html>
