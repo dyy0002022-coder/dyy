@@ -61,11 +61,11 @@
   async function startOriginal() {
     const workers = navigator.serviceWorker;
     if (!workers) return startBackup();
-    const workerURL = new URL('hunger-video-worker.js?v=8', document.baseURI);
+    const workerURL = new URL('portfolio-video-worker.js?v=20261205-access', document.baseURI);
     const isReady = () => workers.controller?.scriptURL === workerURL.href;
     try {
       if (!isReady()) {
-        await workers.register(workerURL.href);
+        await workers.register(workerURL.href, { updateViaCache: 'none' });
         if (!isReady()) {
           await new Promise((resolve, reject) => {
             const onChange = () => {

@@ -1,5 +1,7 @@
 (()=>{
 let lang='zh';const languageButton=document.querySelector('.lang');try{lang=localStorage.getItem('portfolio-language')||'zh'}catch{}
+const requestedLanguage = new URLSearchParams(location.search).get('lang');
+if (requestedLanguage === 'en' || requestedLanguage === 'zh') lang = requestedLanguage;
 function setLang(next,persist=true){lang=next==='en'?'en':'zh';document.documentElement.lang=lang==='zh'?'zh-CN':'en';document.querySelectorAll('[data-zh]').forEach(el=>{const value=el.dataset[lang];if(value!==undefined){el.replaceChildren();value.split('<br>').forEach((line,i)=>{if(i)el.append(document.createElement('br'));el.append(document.createTextNode(line))})}});if(languageButton){languageButton.textContent=lang==='zh'?'EN':'中文';languageButton.setAttribute('aria-label',lang==='zh'?'Switch to English':'切换到中文')}if(persist){try{localStorage.setItem('portfolio-language',lang)}catch{}}document.dispatchEvent(new Event('portfolio-languagechange'));}
 window.addEventListener('storage',event=>{if(event.key==='portfolio-language')setLang(event.newValue,false)});
 setLang(lang,false);languageButton?.addEventListener('click',()=>setLang(lang==='zh'?'en':'zh'));
