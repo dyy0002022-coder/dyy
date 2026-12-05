@@ -5,7 +5,7 @@
   const sound = document.getElementById('film-sound');
   const fullFilm = new URLSearchParams(location.search).get('view') === 'full';
   const workers = navigator.serviceWorker;
-  const workerURL = new URL('video-worker.js?v=20261201-nov29', document.baseURI);
+  const workerURL = new URL('video-worker.js?v=20261205-original', document.baseURI);
 
   const updateSound = () => {
     sound.textContent = video.muted ? '开启声音 / Sound on' : '关闭声音 / Sound off';

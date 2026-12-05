@@ -4,6 +4,38 @@ const VIDEO_SIZE = 622564722;
 const HEADER_SIZE = 178480;
 const DATA_START = 28;
 const PART_SIZE = 4500000;
+const LOCAL_PARTS = 6;
+const ARCHIVE_ROOTS = [
+  new URL('https://cdn.jsdelivr.net/gh/dyy0002022-coder/dyy@72845ad969de8482c8b0f5acdadf06e31100b73a/assets/dream-media/'),
+  new URL('https://raw.githubusercontent.com/dyy0002022-coder/dyy/72845ad969de8482c8b0f5acdadf06e31100b73a/assets/dream-media/'),
+];
+
+async function readPart(path, offset, length, local, signal) {
+  const roots = local ? [ROOT, ...ARCHIVE_ROOTS] : ARCHIVE_ROOTS;
+  for (const root of roots) {
+    if (signal.aborted) throw new DOMException('Playback cancelled', 'AbortError');
+    const attempt = new AbortController();
+    const cancel = () => attempt.abort();
+    signal.addEventListener('abort', cancel, { once: true });
+    const headersTimeout = setTimeout(cancel, 8000);
+    try {
+      const response = await fetch(new URL(path, root), {
+        headers: { Range: 'bytes=' + offset + '-' + (offset + length - 1) },
+        signal: attempt.signal,
+      });
+      if (response.ok && response.body && !response.headers.get('Content-Type')?.includes('text/html')) {
+        return response;
+      }
+      await response.body?.cancel();
+    } catch {
+      if (signal.aborted) throw new DOMException('Playback cancelled', 'AbortError');
+    } finally {
+      clearTimeout(headersTimeout);
+      signal.removeEventListener('abort', cancel);
+    }
+  }
+  throw new Error('Original-quality video segment is unavailable');
+}
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', event => event.waitUntil(self.clients.claim()));
@@ -50,6 +82,7 @@ function streamVideo(start, end) {
 
   async function openPart() {
     let path, offset, count;
+    let local = true;
     if (position < HEADER_SIZE) {
       path = 'nov29-header.bin';
       offset = position;
@@ -57,17 +90,14 @@ function streamVideo(start, end) {
     } else {
       const physical = position - HEADER_SIZE + DATA_START;
       const index = Math.floor(physical / PART_SIZE);
+      local = index < LOCAL_PARTS;
       const folder = String(Math.floor(index / 10)).padStart(2, '0');
       path = 'nov29/' + folder + '/' + String(index).padStart(3, '0') + '.bin';
       offset = physical % PART_SIZE;
       count = PART_SIZE - offset;
     }
     remaining = Math.min(count, end - position + 1);
-    const response = await fetch(new URL(path, ROOT), {
-      headers: { Range: 'bytes=' + offset + '-' + (offset + remaining - 1) },
-      signal: abort.signal,
-    });
-    if (!response.ok || !response.body) throw new Error('Opening video segment unavailable: ' + response.status);
+    const response = await readPart(path, offset, remaining, local, abort.signal);
     skip = response.status === 206 ? 0 : offset;
     reader = response.body.getReader();
   }
