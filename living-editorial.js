@@ -33,7 +33,7 @@
  function unlockAmbience(e){if(e.target.closest('button,video,a,input,select'))return;if(!disabled&&audio.paused)start()}
  document.addEventListener('pointerdown',unlockAmbience,{passive:true});
  document.addEventListener('keydown',unlockAmbience);
- toggle.addEventListener('click',()=>{if(audio.paused){eligible=true;disabled=false;start()}else{disabled=true;stop()}});
+ toggle.addEventListener('click',()=>{if(audio.paused||audio.readyState<2){eligible=true;disabled=false;start()}else{disabled=true;stop()}});
  document.addEventListener('visibilitychange',()=>document.hidden?stop():start());window.addEventListener('pagehide',stop);
  new MutationObserver(label).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
  document.querySelectorAll('[data-video]').forEach(button=>button.addEventListener('click',e=>{
