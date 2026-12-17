@@ -14,30 +14,66 @@ function serveVideo(request) {
   const match = range?.match(/^bytes=(\d*)-(\d*)$/);
   const from = match?.[1] ? Number(match[1]) : match?.[2] ? Math.max(0, VIDEO_SIZE - Number(match[2])) : 0;
   const to = match?.[1] && match[2] ? Math.min(VIDEO_SIZE - 1, Number(match[2])) : VIDEO_SIZE - 1;
-  if ((range && !match) || from > to || from >= VIDEO_SIZE) {
+  if ((range && (!match || (!match[1] && !match[2]))) || from > to || from >= VIDEO_SIZE) {
     return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + VIDEO_SIZE } });
   }
   const headers = { 'Content-Type': 'video/mp4', 'Accept-Ranges': 'bytes', 'Content-Length': String(to - from + 1) };
   if (range) headers['Content-Range'] = 'bytes ' + from + '-' + to + '/' + VIDEO_SIZE;
-  let offset = from;
+  return new Response(request.method === 'HEAD' ? null : streamRange(from, to), { status: range ? 206 : 200, headers });
+}
+function streamRange(start, end) {
   const abort = new AbortController();
-  const stream = new ReadableStream({
+  let position = start;
+  let reader;
+  let skip = 0;
+  let remaining = 0;
+
+  async function openPart() {
+    const index = Math.floor(position / PART_SIZE);
+    const name = 'assets/living-media/opening-hd/' + String(index).padStart(3, '0') + '.bin';
+    const offset = position % PART_SIZE;
+    remaining = Math.min(PART_SIZE - offset, end - position + 1);
+    const response = await fetch(new URL(name, self.registration.scope), {
+      headers: { Range: 'bytes=' + offset + '-' + (offset + remaining - 1) },
+      signal: abort.signal,
+    });
+    if (!response.ok || !response.body) throw new Error('Could not read opening video: ' + response.status);
+    skip = response.status === 206 ? 0 : offset;
+    reader = response.body.getReader();
+  }
+
+  return new ReadableStream({
     async pull(controller) {
-      const index = Math.floor(offset / PART_SIZE);
-      const part = new URL('assets/living-media/opening-hd/' + String(index).padStart(3, '0') + '.bin', self.registration.scope);
-      const response = await fetch(part, { signal: abort.signal });
-      if (!response.ok) throw new Error('Video part unavailable');
-      const bytes = new Uint8Array(await response.arrayBuffer());
-      const start = offset % PART_SIZE;
-      const end = Math.min(bytes.length, start + to - offset + 1);
-      if (end <= start) throw new Error('Incomplete video part');
-      controller.enqueue(bytes.subarray(start, end));
-      offset += end - start;
-      if (offset > to) controller.close();
+      if (position > end) {
+        controller.close();
+        return;
+      }
+      if (!reader) await openPart();
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) throw new Error('Opening video part ended early');
+        if (skip >= value.length) {
+          skip -= value.length;
+          continue;
+        }
+        const chunk = value.subarray(skip, skip + remaining);
+        skip = 0;
+        position += chunk.length;
+        remaining -= chunk.length;
+        controller.enqueue(chunk);
+        if (!remaining) {
+          reader.cancel().catch(() => {});
+          reader = null;
+        }
+        if (position > end) controller.close();
+        return;
+      }
     },
-    cancel() { abort.abort(); }
+    cancel() {
+      abort.abort();
+      if (reader) reader.cancel().catch(() => {});
+    },
   });
-  return new Response(request.method === 'HEAD' ? null : stream, { status: range ? 206 : 200, headers });
 }
 })();
 
