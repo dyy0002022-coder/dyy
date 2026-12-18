@@ -183,3 +183,53 @@ function streamRange(start, end) {
   });
 }
 })();
+// Keep a verified copy of the public portfolio pages, never media or range requests.
+(() => {
+ const root=self.registration.scope, home=new URL('index.html',root).href;
+ const cacheName='dyy-portfolio-html-1';
+ const pages=new Map([[root,home],[home,home],...['portfolio.html','selected-works.html'].map(path=>{
+   const url=new URL(path,root).href;return [url,url]
+ })]);
+ async function save(cache,key,res){
+   if(!res.ok||res.redirected||!res.headers.get('content-type')?.includes('text/html'))return;
+   const body=await res.clone().text();
+   if(!body.trimEnd().endsWith('</html>')||(key===home&&!body.includes('id="project-backup"')))return;
+   await cache.put(key,res);
+ }
+ self.addEventListener('message',event=>{
+   if(event.data?.type!=='cache-home'||!event.source?.url)return;
+   const url=new URL(event.source.url);url.hash='';
+   if(!pages.has(url.origin+url.pathname)||pages.get(url.origin+url.pathname)!==home)return;
+   event.waitUntil((async()=>{
+     const cache=await caches.open(cacheName);
+     if(await cache.match(home))return;
+     // Only reuse the initial browser response, do not issue a second network download.
+     const response=await fetch(url.href,{mode:'same-origin',cache:'only-if-cached'});
+     await save(cache,home,response);
+   })().catch(()=>{}));
+ });
+ self.addEventListener('fetch',event=>{
+   const request=event.request;
+   if(request.method!=='GET'||request.mode!=='navigate')return;
+   const url=new URL(request.url);
+   const key=pages.get(url.origin+url.pathname);
+   if(!key)return;
+   const cache=caches.open(cacheName).catch(()=>null);
+   const network=fetch(request);
+   const update=network.then(async response=>{
+     const clone=response.clone();
+     const storage=await cache;
+     if(storage)await save(storage,key,clone);
+   }).catch(()=>{});
+   event.waitUntil(update);
+   event.respondWith((async()=>{
+     const storage=await cache;
+     const cached=await storage?.match(key).catch(()=>null);
+     if(!cached)return network;
+     return Promise.race([
+       network.then(r=>r.ok?r:cached).catch(()=>cached),
+       new Promise(resolve=>setTimeout(()=>resolve(cached),1800))
+     ]);
+   })());
+ });
+})();
