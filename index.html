@@ -143,7 +143,7 @@ function loadProject(url){
 document.addEventListener('backup-ready',()=>{
  if(pendingPath&&!retry.hidden&&!revealProject(pendingPath))useBackup();
 },{once:true});
-retry.onclick=()=>loadProject(loading.querySelector('a').href);
+retry.onclick=()=>loadProject(loading.querySelector('.direct-project').href);
 function enhancePictures(){
  if(!navigator.onLine||navigator.connection?.saveData)return;
  const observer='IntersectionObserver'in window?new IntersectionObserver(entries=>{
@@ -176,7 +176,7 @@ function open(url){
  loading.querySelector('h2').textContent=i<0?'Yingying Dong':cards[i].querySelector('.title').textContent;
  const target=new URL(url,location.href);
  if(new URLSearchParams(location.search).has('lang'))target.searchParams.set('lang',document.documentElement.lang==='en'?'en':'zh');
- loading.querySelector('a').href=target.href;
+ loading.querySelector('.direct-project').href=target.href;
  loading.classList.remove('done');
  show('detail');loadProject(target.href);
  history.replaceState(null,'',i>=0?'#project/'+projects[i].url.slice(0,-5):'#overview');
@@ -204,8 +204,8 @@ function revealProject(expectedPath){
     };
    });
   }
-  if(bundled&&pendingPath&&loading.querySelector('a').hash){
-    doc.getElementById(loading.querySelector('a').hash.slice(1))?.scrollIntoView({behavior:'instant'});
+  if(bundled&&pendingPath&&loading.querySelector('.direct-project').hash){
+    doc.getElementById(loading.querySelector('.direct-project').hash.slice(1))?.scrollIntoView({behavior:'instant'});
   }
   const project=projects.find(p=>new URL(p.url,location.href).pathname===doc.location.pathname);
   if(project)history.replaceState(null,'','#project/'+project.url.slice(0,-5));
