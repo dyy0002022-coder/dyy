@@ -2,6 +2,28 @@ import * as THREE from 'three';
 import { GLTFLoader } from './vendor/three/GLTFLoader.js';
 import { OrbitControls } from './vendor/three/OrbitControls.js';
 
+// Retry only the failed asset, keeping already loaded geometry and textures.
+async function retryAsset(load) {
+  for (let attempt = 0; ; attempt++) {
+    try { return await load(attempt); }
+    catch (error) {
+      if (attempt >= 2) throw error;
+      await new Promise(resolve => setTimeout(resolve, attempt ? 2000 : 500));
+    }
+  }
+}
+
+async function readAsset(path) {
+  return retryAsset(async attempt=>{
+    const controller = new AbortController();
+    const timer = setTimeout(()=>controller.abort(), 90000);
+    try {
+      const response = await fetch(path,{signal:controller.signal,cache:attempt?'reload':'default'});
+      if (!response.ok || response.headers.get('Content-Type')?.includes('text/html')) throw new Error('Asset unavailable: '+path);
+      return new Uint8Array(await response.arrayBuffer());
+    } finally { clearTimeout(timer); }
+  });
+}
 const world = document.querySelector('#hunger-world');
 const status = document.querySelector('#hunger-status');
 const canvas = document.querySelector('#hunger-canvas');
@@ -31,9 +53,7 @@ async function loadSegmentedAsset(prefix, count, onProgress) {
       const index = nextIndex++;
       if (index >= count) return;
       const part = String(index).padStart(2, '0');
-      const response = await fetch(`assets/hunger-media/${prefix}-${part}.bin`);
-      if (!response.ok) throw new Error(`Asset segment ${part} failed (${response.status})`);
-      chunks[index] = new Uint8Array(await response.arrayBuffer());
+      chunks[index] = await readAsset('assets/hunger-media/'+prefix+'-'+part+'.bin');
       completed += 1;
       onProgress?.(completed, count);
     }
@@ -161,19 +181,18 @@ function createDeviceFeeds(installation, loader) {
     if (!foods.has(kind)) {
       const model = kind === 'rice'
         ? Promise.all(['aa','ab'].map(async (part) => {
-            const response = await fetch(`${foodDirectory}rice.glb.part-${part}`);
-            if (!response.ok) throw new Error(`Rice geometry unavailable: ${response.status}`);
-            return response.blob();
+            return readAsset(foodDirectory+'rice.glb.part-'+part);
           })).then(async (parts) => loader.parseAsync(await new Blob(parts).arrayBuffer(), foodDirectory))
-        : loader.loadAsync(`${foodDirectory}${kind}.glb`);
+        : retryAsset(()=>loader.loadAsync(`${foodDirectory}${kind}.glb`));
       foods.set(kind, model);
     }
 
     screen.geometry.computeBoundingBox();
     const screenSize = screen.geometry.boundingBox.getSize(new THREE.Vector3());
     const aspect = screenSize.x / screenSize.y;
-    const feedHeight = Math.min(1024, Math.floor(renderer.capabilities.maxTextureSize / Math.max(1, aspect)));
-    const target = new THREE.WebGLRenderTarget(Math.round(feedHeight * aspect), feedHeight, {samples: 2});
+    const compact = matchMedia("(max-width: 740px)").matches;
+    const feedHeight = Math.min(compact ? 640 : 1024, Math.floor(renderer.capabilities.maxTextureSize / Math.max(1, aspect)));
+    const target = new THREE.WebGLRenderTarget(Math.round(feedHeight * aspect), feedHeight, {samples: compact ? 0 : 2});
     target.texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     target.texture.repeat.y = -1;
     target.texture.offset.y = 1;
@@ -321,7 +340,7 @@ function loadOriginalColorMaps(model, kind, viewer) {
   const loader = new THREE.TextureLoader();
   for (const [sourceMap, users] of maps) {
     const file = encodeURIComponent(sourceMap.name) + '.webp';
-    loader.loadAsync('assets/hunger-media/food-hd/' + kind + '/' + file).then(original => {
+    retryAsset(()=>loader.loadAsync('assets/hunger-media/food-hd/' + kind + '/' + file)).then(original => {
       if (detailViewer === viewer) {
         const map = sourceMap.clone();
         map.source = original.source;
@@ -480,7 +499,7 @@ function prepareViewer() {
     status.textContent = `${localise('正在载入 3D 装置…', 'Loading the 3D installation…')} ${Math.round(loaded / total * 100)}%`;
   }).then((data) => loader.parseAsync(data, 'assets/hunger-media/'));
 
-  Promise.all([installationPromise, loader.loadAsync('assets/hunger-media/hunger-overhead-v7.glb')])
+  Promise.all([installationPromise, retryAsset(()=>loader.loadAsync('assets/hunger-media/hunger-overhead-v7.glb'))])
     .then(([gltf, overheadModel]) => {
     const installation = gltf.scene;
     const overhead = overheadModel.scene;
@@ -529,6 +548,8 @@ function prepareViewer() {
 }
 
 function showModelError(error) {
+  status.hidden=false;
+  world.classList.remove('is-ready');
   status.textContent = localise('暂时无法载入 3D 装置，可继续浏览项目介绍', 'The 3D installation could not load. You can still read about the project.');
   console.error('Hunger installation failed to load', error);
 }

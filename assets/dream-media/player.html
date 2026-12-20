@@ -42,6 +42,15 @@
     sound.textContent = video.muted ? '开启声音 / Sound on' : '关闭声音 / Sound off';
   };
 
+  let waitTimer;
+  const waitForFilm=()=>{
+    clearTimeout(waitTimer);
+    waitTimer=setTimeout(()=>{
+      if(video.readyState<3&&!video.paused)showError();
+    },25000);
+  };
+  video.addEventListener('waiting',waitForFilm);
+  video.addEventListener('playing',()=>{clearTimeout(waitTimer);message.hidden=true;sound.hidden=fullFilm;});
   const showError = () => {
     sound.hidden = true;
     message.hidden = false;
@@ -58,7 +67,11 @@
     if (enable) video.play().catch(() => {});
   });
   video.addEventListener('error', showError);
-  retry.addEventListener('click', () => start());
+  retry.addEventListener('click', () => {
+    const time=video.currentTime;
+    if(time>0)video.addEventListener('loadedmetadata',()=>{video.currentTime=time},{once:true});
+    start();
+  });
 
   async function start() {
     message.hidden = true;
@@ -66,7 +79,7 @@
     const isReady = () => workers.controller?.scriptURL === workerURL.href;
     try {
       if (!isReady()) {
-        await workers.register(workerURL.href);
+        await workers.register(workerURL.href,{updateViaCache:'none'});
         if (!isReady()) {
           await new Promise((resolve, reject) => {
             const change = () => {

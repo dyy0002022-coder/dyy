@@ -51,16 +51,52 @@
   }
  </style>
 <script>
- // Retry individual local images once without reloading the project.
- document.addEventListener('error',event=>{
-  const img=event.target;
-  if(!(img instanceof HTMLImageElement)||!img.getAttribute('src')||img.dataset.retried)return;
-  const url=new URL(img.src);
-  if(url.origin!==location.origin)return;
-  img.dataset.retried='1';
-  url.searchParams.set('retry','1');
-  setTimeout(()=>{if(img.isConnected&&!img.naturalWidth)img.src=url.href},1000);
+// Recover individual files without restarting the project.
+(() => {
+ const failures=new Map();
+ const retry=(img)=>{
+   const state=failures.get(img);
+   if(!state||!img.isConnected||img.naturalWidth||!navigator.onLine)return;
+   const url=new URL(state.url);
+   url.searchParams.set('retry',String(++state.count));
+   // A srcset overrides src. Use the supplied preview when the large board fails.
+   img.removeAttribute('srcset');
+   img.src=url.href;
+ };
+ document.addEventListener('error',e=>{
+   const img=e.target;
+   if(!(img instanceof HTMLImageElement)||!img.getAttribute('src'))return;
+   const url=new URL(img.src,document.baseURI);
+   if(url.origin!==new URL(document.baseURI).origin)return;
+   const state=failures.get(img)||{url:url.href,count:0};
+   failures.set(img,state);
+   if(state.count<2)setTimeout(()=>retry(img),state.count?3000:600);
  },true);
+ document.addEventListener('load',e=>failures.delete(e.target),true);
+ window.addEventListener('online',()=>{for(const img of failures.keys())retry(img)});
+ // Let a visitor resume a stalled film or start it if autoplay was denied.
+ document.addEventListener('DOMContentLoaded',()=>{
+   for(const v of document.querySelectorAll('video:not([hidden]):not([aria-hidden="true"])')){
+     let timer,tries=0;
+     function stalled(){
+       clearTimeout(timer);
+       timer=setTimeout(()=>{
+         if(v.ended||v.readyState>=3||!v.currentSrc||v.src.startsWith('blob:'))return;
+         v.controls=true;
+         if(tries++||v.paused||!navigator.onLine)return;
+         const time=v.currentTime;
+         if(time>0)v.addEventListener('loadedmetadata',()=>{if(time<v.duration)v.currentTime=time},{once:true});
+         v.load();
+         v.play().catch(()=>{});
+       },15000);
+     }
+     for(const name of ['waiting','stalled'])v.addEventListener(name,stalled);
+     v.addEventListener('playing',()=>clearTimeout(timer));
+     v.addEventListener('canplay',()=>{if(v.autoplay&&v.paused)v.controls=true});
+   }
+ });
+})();
+
 </script></head>
 <body id="top">
  <a class="skip" href="#main">跳至内容 / Skip to content</a>

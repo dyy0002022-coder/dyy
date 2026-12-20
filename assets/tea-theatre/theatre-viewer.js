@@ -2,6 +2,17 @@ import * as THREE from './vendor/three/three.module.js';
 import { GLTFLoader } from './vendor/three/GLTFLoader.js';
 import { OrbitControls } from './vendor/three/OrbitControls.js';
 
+// Retry only the failed asset, keeping already loaded geometry and textures.
+async function retryAsset(load) {
+  for (let attempt = 0; ; attempt++) {
+    try { return await load(attempt); }
+    catch (error) {
+      if (attempt >= 2) throw error;
+      await new Promise(resolve => setTimeout(resolve, attempt ? 2000 : 500));
+    }
+  }
+}
+
 const host = document.querySelector('#theatre-viewer');
 if (host) {
   const canvas = host.querySelector('canvas');
@@ -49,7 +60,11 @@ if (host) {
     resize();
 
     let homePosition = null;
-    new GLTFLoader().load(new URL('./theatre-box.glb', import.meta.url).href, (gltf) => {
+    const progress = event => {
+      const percent = event.total ? Math.min(99, Math.round(event.loaded / event.total * 100)) : 0;
+      status.textContent = percent ? '正在加载模型 '+percent+'% · Loading model '+percent+'%' : '正在加载模型… · Loading model…';
+    };
+    retryAsset(()=>new GLTFLoader().loadAsync(new URL('./theatre-box.glb', import.meta.url).href,progress)).then((gltf) => {
       const model = gltf.scene;
       scene.add(model);
       const bounds = new THREE.Box3().setFromObject(model);
@@ -69,10 +84,7 @@ if (host) {
       controls.update();
       if (fallback) fallback.hidden = true;
       status.hidden = true;
-    }, (event) => {
-      const percent = event.total ? Math.round(event.loaded / event.total * 100) : 0;
-      status.textContent = percent ? `正在加载模型 ${percent}% · Loading model ${percent}%` : '正在加载模型… · Loading model…';
-    }, (error) => {
+    }).catch((error) => {
       console.error('Tea theatre GLB load failed', error);
       host.classList.add('viewer-failed');
       status.textContent = `模型加载失败：${error?.message || '请刷新页面重试'} · Model failed to load.`;

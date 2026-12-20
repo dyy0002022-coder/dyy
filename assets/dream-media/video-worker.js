@@ -10,9 +10,10 @@ const ARCHIVE_ROOTS = [
   new URL('https://raw.githubusercontent.com/dyy0002022-coder/dyy/72845ad969de8482c8b0f5acdadf06e31100b73a/assets/dream-media/'),
 ];
 
-async function readPart(path, offset, length, local, signal) {
+async function readPart(path, offset, length, local, signal, failures) {
   const roots = local ? [ROOT, ...ARCHIVE_ROOTS] : ARCHIVE_ROOTS;
-  for (const root of roots) {
+  const start=failures % roots.length;
+  for (const root of [...roots.slice(start), ...roots.slice(0,start)]) {
     if (signal.aborted) throw new DOMException('Playback cancelled', 'AbortError');
     const attempt = new AbortController();
     const cancel = () => attempt.abort();
@@ -97,17 +98,39 @@ function streamVideo(start, end) {
       count = PART_SIZE - offset;
     }
     remaining = Math.min(count, end - position + 1);
-    const response = await readPart(path, offset, remaining, local, abort.signal);
+    const response = await readPart(path, offset, remaining, local, abort.signal, failures);
     skip = response.status === 206 ? 0 : offset;
     reader = response.body.getReader();
   }
 
+  // Resume the original byte range from the first unread byte after a disconnect.
+  let failures = 0;
+  async function nextChunk() {
+    for (;;) {
+      let timer;
+      try {
+        if (!reader) await openPart();
+        const active = reader;
+        timer = setTimeout(() => active.cancel().catch(() => {}), 16000);
+        const result = await active.read();
+        if (result.done) throw new Error('Video part ended early');
+        return result.value;
+      } catch (error) {
+        if (reader) reader.cancel().catch(() => {});
+        reader = null;
+        if (abort.signal.aborted || ++failures > 2) throw error;
+        await new Promise(resolve => setTimeout(resolve, 400 * failures));
+        if (abort.signal.aborted) throw error;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+  }
+
   return new ReadableStream({
     async pull(controller) {
-      if (!reader) await openPart();
       while (true) {
-        const { value, done } = await reader.read();
-        if (done) throw new Error('Opening video segment ended early');
+        const value = await nextChunk();
         if (skip >= value.length) {
           skip -= value.length;
           continue;
@@ -120,6 +143,7 @@ function streamVideo(start, end) {
         if (!remaining) {
           reader.cancel().catch(() => {});
           reader = null;
+          failures = 0;
         }
         if (position > end) controller.close();
         return;

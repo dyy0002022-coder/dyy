@@ -110,16 +110,52 @@ body.scroll-ready .source-pages figure.is-visible img{opacity:1;transform:none;c
 .mirror-strip-controls[hidden] { display: none; }
 .mirror-strip-controls button { border: 0; padding: 6px 10px; background: transparent; color: #eee; cursor: pointer; }
 </style><style>.portfolio-english-notes{display:none}html[lang=en] .portfolio-english-notes{display:block;background:#f7f7f3;color:#24241f;padding:clamp(28px,5vw,76px) clamp(24px,7vw,100px);line-height:1.7}.portfolio-english-notes h2,.portfolio-english-notes p{max-width:72ch;margin:0 auto 1em}.portfolio-english-notes h2{font-size:clamp(20px,3vw,37px);line-height:1.2}</style><script>
- // Retry individual local images once without reloading the project.
- document.addEventListener('error',event=>{
-  const img=event.target;
-  if(!(img instanceof HTMLImageElement)||!img.getAttribute('src')||img.dataset.retried)return;
-  const url=new URL(img.src);
-  if(url.origin!==location.origin)return;
-  img.dataset.retried='1';
-  url.searchParams.set('retry','1');
-  setTimeout(()=>{if(img.isConnected&&!img.naturalWidth)img.src=url.href},1000);
+// Recover individual files without restarting the project.
+(() => {
+ const failures=new Map();
+ const retry=(img)=>{
+   const state=failures.get(img);
+   if(!state||!img.isConnected||img.naturalWidth||!navigator.onLine)return;
+   const url=new URL(state.url);
+   url.searchParams.set('retry',String(++state.count));
+   // A srcset overrides src. Use the supplied preview when the large board fails.
+   img.removeAttribute('srcset');
+   img.src=url.href;
+ };
+ document.addEventListener('error',e=>{
+   const img=e.target;
+   if(!(img instanceof HTMLImageElement)||!img.getAttribute('src'))return;
+   const url=new URL(img.src,document.baseURI);
+   if(url.origin!==new URL(document.baseURI).origin)return;
+   const state=failures.get(img)||{url:url.href,count:0};
+   failures.set(img,state);
+   if(state.count<2)setTimeout(()=>retry(img),state.count?3000:600);
  },true);
+ document.addEventListener('load',e=>failures.delete(e.target),true);
+ window.addEventListener('online',()=>{for(const img of failures.keys())retry(img)});
+ // Let a visitor resume a stalled film or start it if autoplay was denied.
+ document.addEventListener('DOMContentLoaded',()=>{
+   for(const v of document.querySelectorAll('video:not([hidden]):not([aria-hidden="true"])')){
+     let timer,tries=0;
+     function stalled(){
+       clearTimeout(timer);
+       timer=setTimeout(()=>{
+         if(v.ended||v.readyState>=3||!v.currentSrc||v.src.startsWith('blob:'))return;
+         v.controls=true;
+         if(tries++||v.paused||!navigator.onLine)return;
+         const time=v.currentTime;
+         if(time>0)v.addEventListener('loadedmetadata',()=>{if(time<v.duration)v.currentTime=time},{once:true});
+         v.load();
+         v.play().catch(()=>{});
+       },15000);
+     }
+     for(const name of ['waiting','stalled'])v.addEventListener(name,stalled);
+     v.addEventListener('playing',()=>clearTimeout(timer));
+     v.addEventListener('canplay',()=>{if(v.autoplay&&v.paused)v.controls=true});
+   }
+ });
+})();
+
 </script></head><body id="top"><a class="skip" href="#main">跳至内容 / Skip to content</a><header class="nav"><a class="wordmark" href="index.html" aria-label="Yingying Dong home">YINGYING DONG<span>董盈盈</span></a><nav aria-label="Main navigation"><a href="index.html#works"><span class="" data-zh="作品" data-en="Works">作品</span></a><a href="about.html"><span class="" data-zh="关于" data-en="About">关于</span></a><a href="#contact"><span class="" data-zh="联系" data-en="Contact">联系</span></a><button class="lang" aria-label="Switch language">EN</button></nav></header><main id="main" class="project">
 <section class="mirror-living-opening" aria-label="Images in the Mirror · 项目开场">
   <div class="mirror-film-frame" id="mirror-film-frame">

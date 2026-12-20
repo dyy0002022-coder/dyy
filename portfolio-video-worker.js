@@ -1,3 +1,18 @@
+async function fetchPart(url, options) {
+  const request = new AbortController();
+  const cancel = () => request.abort();
+  if (options.signal.aborted) cancel();
+  options.signal.addEventListener('abort', cancel, {once:true});
+  const timer = setTimeout(cancel, 12000);
+  try {
+    const response=await fetch(url, {...options,signal:request.signal});
+    if (response.headers.get('content-type')?.includes('text/html')) throw new Error('Invalid video response');
+    return response;
+  } finally {
+    clearTimeout(timer);
+    options.signal.removeEventListener('abort',cancel);
+  }
+}
 (() => {
 const VIDEO_SIZE = 258046265;
 const PART_SIZE = 4800000;
@@ -33,7 +48,7 @@ function streamRange(start, end) {
     const name = 'assets/living-media/opening-hd/' + String(index).padStart(3, '0') + '.bin';
     const offset = position % PART_SIZE;
     remaining = Math.min(PART_SIZE - offset, end - position + 1);
-    const response = await fetch(new URL(name, self.registration.scope), {
+    const response = await fetchPart(new URL(name, self.registration.scope), {
       headers: { Range: 'bytes=' + offset + '-' + (offset + remaining - 1) },
       signal: abort.signal,
     });
@@ -42,16 +57,38 @@ function streamRange(start, end) {
     reader = response.body.getReader();
   }
 
+  // Resume the original byte range from the first unread byte after a disconnect.
+  let failures = 0;
+  async function nextChunk() {
+    for (;;) {
+      let timer;
+      try {
+        if (!reader) await openPart();
+        const active = reader;
+        timer = setTimeout(() => active.cancel().catch(() => {}), 16000);
+        const result = await active.read();
+        if (result.done) throw new Error('Video part ended early');
+        return result.value;
+      } catch (error) {
+        if (reader) reader.cancel().catch(() => {});
+        reader = null;
+        if (abort.signal.aborted || ++failures > 2) throw error;
+        await new Promise(resolve => setTimeout(resolve, 400 * failures));
+        if (abort.signal.aborted) throw error;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+  }
+
   return new ReadableStream({
     async pull(controller) {
       if (position > end) {
         controller.close();
         return;
       }
-      if (!reader) await openPart();
       while (true) {
-        const { value, done } = await reader.read();
-        if (done) throw new Error('Opening video part ended early');
+        const value = await nextChunk();
         if (skip >= value.length) {
           skip -= value.length;
           continue;
@@ -64,6 +101,7 @@ function streamRange(start, end) {
         if (!remaining) {
           reader.cancel().catch(() => {});
           reader = null;
+          failures = 0;
         }
         if (position > end) controller.close();
         return;
@@ -140,7 +178,7 @@ function streamRange(start, end) {
       length = PART_LENGTH - offset;
     }
     remaining = Math.min(length, end - position + 1);
-    const response = await fetch(new URL(name, ROOT), {
+    const response = await fetchPart(new URL(name, ROOT), {
       headers: { Range: 'bytes=' + offset + '-' + (offset + remaining - 1) },
       signal: abort.signal,
     });
@@ -149,16 +187,38 @@ function streamRange(start, end) {
     reader = response.body.getReader();
   }
 
+  // Resume the original byte range from the first unread byte after a disconnect.
+  let failures = 0;
+  async function nextChunk() {
+    for (;;) {
+      let timer;
+      try {
+        if (!reader) await openPart();
+        const active = reader;
+        timer = setTimeout(() => active.cancel().catch(() => {}), 16000);
+        const result = await active.read();
+        if (result.done) throw new Error('Video part ended early');
+        return result.value;
+      } catch (error) {
+        if (reader) reader.cancel().catch(() => {});
+        reader = null;
+        if (abort.signal.aborted || ++failures > 2) throw error;
+        await new Promise(resolve => setTimeout(resolve, 400 * failures));
+        if (abort.signal.aborted) throw error;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+  }
+
   return new ReadableStream({
     async pull(controller) {
       if (position > end) {
         controller.close();
         return;
       }
-      if (!reader) await openPart();
       while (true) {
-        const { value, done } = await reader.read();
-        if (done) throw new Error('Opening video part ended early');
+        const value = await nextChunk();
         if (skip >= value.length) {
           skip -= value.length;
           continue;
@@ -171,6 +231,7 @@ function streamRange(start, end) {
         if (!remaining) {
           reader.cancel().catch(() => {});
           reader = null;
+          failures = 0;
         }
         if (position > end) controller.close();
         return;
