@@ -554,11 +554,38 @@ function showModelError(error) {
   console.error('Hunger installation failed to load', error);
 }
 
-new IntersectionObserver((entries, observer) => {
-  if (!entries.some((entry) => entry.isIntersecting)) return;
+// The installation may share the first mobile viewport with the opening film.
+const intro = document.getElementById('hunger-intro-video');
+let started = false, visible = false, ready = false, bufferTimer;
+function beginWhenVisible() {
+  if (started || !visible || !ready) return;
+  started = true;
   observer.disconnect();
+  clearTimeout(limit);
+  clearTimeout(bufferTimer);
+  window.removeEventListener('scroll', allowModel);
+  world.removeEventListener('pointerdown', allowModel);
+  intro?.removeEventListener('playing', onFilmStart);
   requestAnimationFrame(() => {
     try { prepareViewer(); } catch (error) { showModelError(error); }
   });
-}, { threshold: .05 }).observe(world);
-
+}
+function allowModel() {
+  ready = true;
+  beginWhenVisible();
+}
+function onFilmStart() {
+  if (!bufferTimer) bufferTimer = setTimeout(allowModel, 2800);
+}
+const observer = new IntersectionObserver(entries => {
+  const last = entries[entries.length-1];
+  visible = last.isIntersecting && last.intersectionRatio >= .16;
+  beginWhenVisible();
+}, { threshold: .16 });
+const limit = setTimeout(allowModel, 14000);
+observer.observe(world);
+window.addEventListener('scroll', allowModel, {passive:true});
+world.addEventListener('pointerdown', allowModel, {passive:true});
+intro?.addEventListener('playing', onFilmStart);
+if (intro && !intro.paused && intro.readyState >= 3) onFilmStart();
+if (scrollY > 0 || location.hash === '#hunger-world') allowModel();
