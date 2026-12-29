@@ -97,7 +97,7 @@
  });
 })();
 
-</script><link rel="stylesheet" href="assets/lohaj/gallery.css">
+</script><link rel="stylesheet" href="assets/lohaj/gallery.css?v=tide2">
 </head>
 <body id="top">
  <a class="skip" href="#main">跳至内容 / Skip to content</a>
@@ -130,22 +130,36 @@
     </div>
     <a class="sp-down" href="#sp-overview" aria-label="下滑查看项目 / Project overview"><svg viewBox="0 0 24 36" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 1v32M2 23l10 10 10-10"/></svg></a>
    </div>
-   <div class="sp-intro wrap" id="sp-overview">
-    <div class="sp-caption">
-     <div class="sp-heading"><h3 data-zh="夏日香氛系列" data-en="Summer scents">夏日香氛系列</h3><small>ESSENTIAL OILS　/　6 × 10 ML</small></div>
-     <p data-zh="花瓣在末端凝成油滴。六种香气各有一组渐变色，从佛手柑的水蓝与柠檬黄，到檀香的沙色与暖棕。" data-en="Petal tips turn into drops of oil. Six gradients distinguish the scents, from the blue and lemon yellow of bergamot to the warm sand and brown of sandalwood.">花瓣在末端凝成油滴。六种香气各有一组渐变色，从佛手柑的水蓝与柠檬黄，到檀香的沙色与暖棕。</p>
-     <div><button type="button" class="sp-read" data-zh="设计思路 ＋" data-en="Design notes ＋" aria-haspopup="dialog">设计思路 ＋</button>
-     <button class="sp-board" data-zh="包装展板 ↗" data-en="Packaging board ↗" aria-haspopup="dialog">包装展板 ↗</button></div>
-    </div>
-    <div class="sp-filter" role="group" aria-label="浏览分类 / Collections">
+   <section class="sp-intro" id="sp-overview" aria-labelledby="sp-series">
+    <img class="sp-water" src="assets/lohaj/tide.webp" alt="" width="1536" height="1024">
+    <div class="sp-strip-head">
+     <small>ESSENTIAL OILS　/　6 × 10 ML</small>
+     <h3 id="sp-series" data-zh="夏日香氛系列" data-en="Summer scents">夏日香氛系列</h3>
+     <div class="sp-categories">
+      <button class="sp-select" aria-controls="sp-filters" aria-expanded="false"><span data-zh="全部" data-en="All">全部</span><svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor"><path d="M1 5l7 7 7-7"/></svg></button>
+      <div class="sp-filter" id="sp-filters" hidden role="group" aria-label="浏览分类 / Collections">
      <button aria-pressed="true" data-zh="全部" data-en="All">全部</button>
      <button aria-pressed="false" data-zh="主视觉" data-en="Campaign">主视觉</button>
      <button aria-pressed="false" data-zh="六款香型" data-en="Scents">六款香型</button>
      <button aria-pressed="false" data-zh="植物研究" data-en="Botanicals">植物研究</button>
      <button aria-pressed="false" data-zh="包装与插画" data-en="Packaging">包装与插画</button>
     </div>
-    <div class="sp-grid"><button class="sp-botanical" data-gallery="0" aria-label="放大花卉动画 / View animated illustration"><span class="sp-artwork"><img src="assets/lohaj/bloom.webp" width="1144" height="1375" alt="花卉插画 / In Bloom"><canvas aria-hidden="true"></canvas></span></button></div>
-   </div>
+     </div>
+    </div>
+    <div class="sp-grid" role="group" aria-label="精油作品 / Essential oil collection"><button class="sp-botanical" data-gallery="0" aria-label="放大花卉动画 / View animated illustration"><span class="sp-artwork"><img src="assets/lohaj/bloom.webp" width="1144" height="1375" alt="花卉插画 / In Bloom"><canvas aria-hidden="true"></canvas></span></button></div>
+    <div class="sp-strip-foot">
+     <div class="sp-links">
+      <button class="sp-read" data-zh="设计思路 ＋" data-en="Design notes ＋" aria-haspopup="dialog">设计思路 ＋</button>
+      <button class="sp-board" data-zh="包装展板 ↗" data-en="Packaging board ↗" aria-haspopup="dialog">包装展板 ↗</button>
+     </div>
+     <div class="sp-marks" aria-hidden="true"></div>
+     <div class="sp-paging">
+      <button aria-label="上一张 / Previous"><svg viewBox="0 0 26 16"><path d="M25 8H2L9 1M2 8l7 7"/></svg></button>
+      <span aria-live="polite"></span>
+      <button aria-label="下一张 / Next"><svg viewBox="0 0 26 16"><path d="M1 8h23l-7-7m7 7-7 7"/></svg></button>
+     </div>
+    </div>
+   </section>
   </section>
   <dialog id="sp-original" aria-label="包装展板 / Packaging board">
    <img src="assets/commercial/summer-passion-preview.webp" width="899" height="600" alt="六款精油瓶标与礼盒 / Labels and gift box">
@@ -188,6 +202,7 @@
     <button type="button" aria-label="关闭 / Close">×</button>
     <article>
      <h2 id="sp-brief">Summer <i>Passion</i></h2>
+     <p class="sp-summary" data-zh="花瓣在末端凝成油滴。六种香气各有一组渐变色，从佛手柑的水蓝与柠檬黄，到檀香的沙色与暖棕。" data-en="Petal tips turn into drops of oil. Six gradients distinguish the scents, from the blue and lemon yellow of bergamot to the warm sand and brown of sandalwood.">花瓣在末端凝成油滴。六种香气各有一组渐变色，从佛手柑的水蓝与柠檬黄，到檀香的沙色与暖棕。</p>
      <p data-zh="如果还没打开瓶盖，怎样让人感到夏天？我想把阳光穿过水面、落在花瓣上的那一刻，留在一只 10 毫升的精油瓶上。" data-en="How can a bottle suggest summer before it is opened? I wanted to capture the moment sunlight passes through water and lands on a petal, all on a 10 ml bottle.">如果还没打开瓶盖，怎样让人感到夏天？我想把阳光穿过水面、落在花瓣上的那一刻，留在一只 10 毫升的精油瓶上。</p>
      <h3 data-zh="瓶身与光" data-en="Light on glass">瓶身与光</h3><p data-zh="我尝试了琥珀色和磨砂白两种瓶身。琥珀色让透过瓶底的光偏暖，磨砂白则柔化了反光，让瓶标上的花朵更醒目。白色滴管与瓶肩连成一个轮廓，视线自然落在香型名称上。" data-en="I explored amber and frosted white glass. Amber warms the light at the base. Frosted white softens reflections and brings the flowers on the label forward. A white dropper continues the line of the shoulder, drawing the eye to the scent name.">我尝试了琥珀色和磨砂白两种瓶身。琥珀色让透过瓶底的光偏暖，磨砂白则柔化了反光，让瓶标上的花朵更醒目。白色滴管与瓶肩连成一个轮廓，视线自然落在香型名称上。</p>
 <h3 data-zh="六款香型" data-en="Six scents">六款香型</h3><p data-zh="六只瓶子并排时，先用颜色认香，再读名字。佛手柑从水蓝过渡到柠檬黄，茉莉从花瓣粉过渡到浅黄，檀香则用沙色和暖棕。每张瓶标都把手写体香名放在中央，容量固定在底部，方便拿取时辨认。" data-en="Colour is the first cue when the six bottles stand together. Bergamot moves from blue to lemon yellow, jasmine from petal pink to pale yellow, and sandalwood from sand to warm brown. Script names sit in the middle, with the volume in the same place below.">六只瓶子并排时，先用颜色认香，再读名字。佛手柑从水蓝过渡到柠檬黄，茉莉从花瓣粉过渡到浅黄，檀香则用沙色和暖棕。每张瓶标都把手写体香名放在中央，容量固定在底部，方便拿取时辨认。</p>
@@ -195,7 +210,7 @@
     </article>
   </dialog>
   <script src="assets/lohaj/content.js"></script>
-  <script src="assets/lohaj/gallery.js"></script>
+  <script src="assets/lohaj/gallery.js?v=tide2"></script>
   <section class="commercial-case wrap" id="yanchi" aria-labelledby="yanchi-heading">
    <div class="commercial-copy">
     <h2 id="yanchi-heading" data-zh="游韵滩羊" data-en="Yanchi Cultural Tourism">游韵滩羊</h2>

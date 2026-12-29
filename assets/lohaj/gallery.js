@@ -8,7 +8,7 @@
    });
    document.querySelector('.sp-landscape').src=settings.cover;
    for(const [selector,key] of [['h3','heading'],['p','intro']]){
-     const el=document.querySelector('.sp-caption '+selector);
+     const el=document.querySelector(key==='intro'?'.sp-summary':'#sp-series');
      el.dataset.zh=settings[key];el.dataset.en=settings[key+'En'];
      el.textContent=el.dataset[document.documentElement.lang==='en'?'en':'zh'];
    }
@@ -418,50 +418,135 @@
    return {start:startBloom,stop:stopBloom};
  }
  const {start:startBloom,stop:stopBloom}=flowerMotion(art,large,()=>focus.open&&selected===bloomIndex);
- // Collection grouped by subject. The cover already appears above the grid.
+ // The coast is the cover. The remaining thirteen images form the horizontal strip.
  const wall=document.querySelector('.sp-grid');
- const filters=[...document.querySelectorAll('.sp-filter button')];
+ const picker=document.querySelector('.sp-select');
+ const choices=document.querySelector('.sp-filter');
+ const filters=[...choices.querySelectorAll('button')];
+ const meter=document.querySelector('.sp-marks');
+ const paging=document.querySelector('.sp-paging');
  const blossom=document.querySelector('.sp-botanical');
  const cards=new Map();
  const order=[0,13,12,1,9,3,11,4,2,5,6,7,8];
  for(const i of order){
-   if(i===bloomIndex){cards.set(i,blossom);continue}
-   const p=photos[i], card=document.createElement('button');
-   card.className='sp-card'+(p.cut==='citrus'?' sp-citrus':'');
-   const thumb=new Image(p.w,p.h);
-   thumb.loading='lazy';
-   thumb.alt=p.zh+' / '+p.en;
-   thumb.src='assets/lohaj/'+p.id+'.webp';
-   card.append(thumb);
-   card.onclick=()=>{gallery.showModal();layout();go(i,true)};
+   const p=photos[i], card=i===bloomIndex?blossom:document.createElement('button');
+   card.dataset.id=p.id;
+   if(i!==bloomIndex){
+     card.className='sp-card';
+     const thumb=new Image(p.w,p.h);
+     thumb.alt=p.zh+' / '+p.en;
+     thumb.src='assets/lohaj/'+p.id+'.webp';
+     if(i<9){
+       card.classList.add('sp-vial');
+       const side=thumb.cloneNode();
+       side.alt='';side.className='sp-extension';card.append(side);
+     }
+     card.append(thumb);
+     card.onclick=()=>{gallery.showModal();layout();go(i,true)};
+   }
    cards.set(i,card);
  }
- let filter=0, columns=0;
- function arrange(){
-   columns=parseInt(getComputedStyle(wall).getPropertyValue('--columns'))||2;
-   const tracks=Array.from({length:columns},()=>{
-     const el=document.createElement('div');
-     el.className='sp-column';
-     return {el,len:0};
+ let sequence=order,position=0,destination=0,stripFrame=0,stepWidth=0,slots=0;
+ let gesture=null,suppress=false,wheelEnd,stripActive=-1;
+ function drawStrip(){
+   const n=sequence.length;
+   const currentIndex=mod(Math.round(position),n);
+   const fits=n<=slots;
+   const offset=slots>5&&n>slots ? .5 : 0;
+   const viewport=wall.clientWidth;
+   sequence.forEach((id,k)=>{
+     const el=cards.get(id);
+     const relative=fits?k-(n-1)/2:mod(k-position-offset+n/2,n)-n/2;
+     const x=(viewport-stepWidth)/2+relative*stepWidth;
+     el.style.transform='translate3d('+Math.round(x)+'px,0,0)';
+     el.style.width=Math.ceil(stepWidth)+'px';
+     el.classList.toggle('current',k===currentIndex);
+     el.tabIndex=k===currentIndex?0:-1;
    });
-   const sequence=filter===0?order:order.filter(i=>i>=sections[filter-1]&&i<(sections[filter]??count));
-   for(const i of sequence){
-     const col=tracks.reduce((a,b)=>a.len<=b.len?a:b);
-     col.el.append(cards.get(i));
-     const p=photos[i];
-     col.len+=(i===bloomIndex?1.25:p.cut==='citrus'?714/1121:p.h/p.w)+.05;
+   if(currentIndex!==stripActive){
+     stripActive=currentIndex;
+     paging.querySelector('span').textContent=pad(currentIndex+1)+' / '+pad(n);
+     [...meter.children].forEach((mark,k)=>mark.classList.toggle('active',k===currentIndex));
    }
-   wall.style.setProperty('grid-template-columns','repeat('+Math.min(columns,sequence.length)+',minmax(0,1fr))');
-   wall.replaceChildren(...tracks.filter(t=>t.len).map(t=>t.el));
  }
- filters.forEach((b,i)=>b.onclick=()=>{
-   filters.forEach(f=>f.setAttribute('aria-pressed',String(b===f)));
-   filter=i;arrange();
- });
- arrange();
- new ResizeObserver(()=>{
-   if(columns!==parseInt(getComputedStyle(wall).getPropertyValue('--columns')))arrange();
- }).observe(wall);
+ function resizeStrip(){
+   slots=parseFloat(getComputedStyle(wall).getPropertyValue('--slots'));
+   stepWidth=wall.clientWidth/(sequence.length<=slots?Math.max(sequence.length,slots*.76):slots);
+   wall.classList.toggle("sp-short",sequence.length<=slots);
+   drawStrip();
+ }
+ function slide(target){
+   destination=target;
+   cancelAnimationFrame(stripFrame);
+   const start=position,time=performance.now();
+   function tick(now){
+     const t=reduced.matches?1:Math.min(1,(now-time)/375);
+     position=start+(target-start)*(1-(1-t)**3);
+     drawStrip();
+     if(t<1)stripFrame=requestAnimationFrame(tick);
+   }
+   tick(time);
+ }
+ function chooseGroup(i){
+   cancelAnimationFrame(stripFrame);clearTimeout(wheelEnd);
+   sequence=i===0?order:order.filter(id=>id>=sections[i-1]&&id<(sections[i]??count));
+   stripActive=-1;
+   destination=position=i===0?2:Math.floor((sequence.length-1)/2);
+   wall.replaceChildren(...sequence.map(id=>cards.get(id)));
+   meter.replaceChildren(...sequence.map(()=>document.createElement('i')));
+   filters.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));
+   const label=picker.querySelector('span');
+   Object.assign(label.dataset,filters[i].dataset);
+   label.textContent=filters[i].textContent;
+   resizeStrip();
+ }
+ function toggleChoices(on){
+   choices.hidden=!on;picker.setAttribute('aria-expanded',String(on));
+ }
+ picker.onclick=()=>toggleChoices(choices.hidden);
+ document.addEventListener('pointerdown',e=>{if(!e.target.closest('.sp-categories'))toggleChoices(false)});
+ choices.parentElement.onkeydown=e=>{if(e.key==='Escape'){toggleChoices(false);picker.focus()}};
+ filters.forEach((b,i)=>b.onclick=()=>{chooseGroup(i);toggleChoices(false);picker.focus({preventScroll:true})});
+ chooseGroup(0);
+ new ResizeObserver(resizeStrip).observe(wall);
+ paging.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>slide(destination+(i?1:-1)));
+ wall.onkeydown=e=>{
+   if(!['ArrowRight','ArrowLeft'].includes(e.key))return;
+   e.preventDefault();
+   slide(destination+(e.key==='ArrowRight'?1:-1));
+   cards.get(sequence[mod(destination,sequence.length)]).focus({preventScroll:true});
+ };
+ wall.addEventListener('wheel',e=>{
+   if(e.ctrlKey||!(Math.abs(e.deltaX)>Math.abs(e.deltaY)||e.shiftKey))return;
+   e.preventDefault();
+   cancelAnimationFrame(stripFrame);clearTimeout(wheelEnd);
+   position+=(e.deltaX||e.deltaY)/stepWidth;
+   drawStrip();
+   wheelEnd=setTimeout(()=>slide(Math.round(position)),110);
+ },{passive:false});
+ wall.onpointerdown=e=>{
+   if(!e.isPrimary||e.button!==0)return;
+   clearTimeout(wheelEnd);suppress=false;
+   gesture={id:e.pointerId,x:e.clientX,y:e.clientY,start:position};
+ };
+ wall.onpointermove=e=>{
+   if(!gesture||gesture.id!==e.pointerId)return;
+   const dx=e.clientX-gesture.x;
+   if(!suppress){
+     if(Math.abs(dx)<6||Math.abs(dx)<Math.abs(e.clientY-gesture.y))return;
+     cancelAnimationFrame(stripFrame);
+     suppress=true;wall.setPointerCapture(e.pointerId);
+     wall.classList.add('dragging');
+   }
+   position=gesture.start-dx/stepWidth;
+   drawStrip();
+ };
+ wall.onpointerup=wall.onpointercancel=e=>{
+   if(!gesture||gesture.id!==e.pointerId)return;
+   if(suppress){slide(Math.round(position));wall.classList.remove('dragging')}
+   gesture=null;
+ };
+ wall.addEventListener('click',e=>{if(suppress&&e.detail){e.preventDefault();e.stopPropagation();suppress=false}},true);
  const print=document.querySelector('.sp-botanical .sp-artwork');
  const board=document.querySelector('#sp-original');
  document.querySelector('.sp-read').onclick=()=>notes.showModal();
