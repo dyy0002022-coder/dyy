@@ -418,152 +418,28 @@
    return {start:startBloom,stop:stopBloom};
  }
  const {start:startBloom,stop:stopBloom}=flowerMotion(art,large,()=>focus.open&&selected===bloomIndex);
- // The coast is the cover. The remaining thirteen images form the horizontal strip.
  const wall=document.querySelector('.sp-grid');
- const picker=document.querySelector('.sp-select');
- const choices=document.querySelector('.sp-filter');
- const filters=[...choices.querySelectorAll('button')];
- const meter=document.querySelector('.sp-marks');
- const paging=document.querySelector('.sp-paging');
- const blossom=document.querySelector('.sp-botanical');
- const cards=new Map();
- const order=[0,13,12,1,9,3,11,4,2,5,6,7,8];
- for(const i of order){
-   const p=photos[i], card=i===bloomIndex?blossom:document.createElement('button');
-   card.dataset.id=p.id;
-   if(i!==bloomIndex){
-     card.className='sp-card';
-     const thumb=new Image(p.w,p.h);
-     thumb.alt=p.zh+' / '+p.en;
-     thumb.src='assets/lohaj/'+p.id+'.webp';
-     if(i<9){
-       card.classList.add('sp-vial');
-       const side=thumb.cloneNode();
-       side.alt='';side.className='sp-extension';card.append(side);
-     }
-     card.append(thumb);
-     card.onclick=()=>{gallery.showModal();layout();go(i,true)};
-   }
-   cards.set(i,card);
+ const order=['jasmine','blush','chamomile','gardenia','osmanthus','sandalwood'];
+ for(const id of order){
+   const i=photos.findIndex(p=>p.id===id);
+   const p=photos[i],card=document.createElement('button');
+   card.type='button';
+   card.className='sp-card';
+   card.dataset.id=id;
+   card.setAttribute('aria-haspopup','dialog');
+   const thumb=new Image(p.w,p.h);
+   thumb.alt=p.zh+' / '+p.en;
+   thumb.src='assets/lohaj/'+p.id+'.webp';
+   const side=thumb.cloneNode();
+   side.alt='';
+   side.className='sp-extension';
+   card.append(side,thumb);
+   card.onclick=()=>{gallery.showModal();gallery.focus({preventScroll:true});layout();go(i,true)};
+   wall.append(card);
  }
- let sequence=order,position=0,destination=0,stripFrame=0,stepWidth=0,slots=0;
- let gesture=null,suppress=false,wheelEnd,stripActive=-1;
- function drawStrip(){
-   const n=sequence.length;
-   const currentIndex=mod(Math.round(position),n);
-   const fits=n<=slots;
-   const offset=slots>5&&n>slots ? .5 : 0;
-   const viewport=wall.clientWidth;
-   sequence.forEach((id,k)=>{
-     const el=cards.get(id);
-     const relative=fits?k-(n-1)/2:mod(k-position-offset+n/2,n)-n/2;
-     const x=(viewport-stepWidth)/2+relative*stepWidth;
-     el.style.transform='translate3d('+Math.round(x)+'px,0,0)';
-     el.style.width=Math.ceil(stepWidth)+'px';
-     el.classList.toggle('current',k===currentIndex);
-     el.tabIndex=k===currentIndex?0:-1;
-   });
-   if(currentIndex!==stripActive){
-     stripActive=currentIndex;
-     paging.querySelector('span').textContent=pad(currentIndex+1)+' / '+pad(n);
-     [...meter.children].forEach((mark,k)=>mark.classList.toggle('active',k===currentIndex));
-   }
- }
- function resizeStrip(){
-   slots=parseFloat(getComputedStyle(wall).getPropertyValue('--slots'));
-   stepWidth=wall.clientWidth/(sequence.length<=slots?Math.max(sequence.length,slots*.76):slots);
-   wall.classList.toggle("sp-short",sequence.length<=slots);
-   drawStrip();
- }
- function slide(target){
-   destination=target;
-   cancelAnimationFrame(stripFrame);
-   const start=position,time=performance.now();
-   function tick(now){
-     const t=reduced.matches?1:Math.min(1,(now-time)/375);
-     position=start+(target-start)*(1-(1-t)**3);
-     drawStrip();
-     if(t<1)stripFrame=requestAnimationFrame(tick);
-   }
-   tick(time);
- }
- function chooseGroup(i){
-   cancelAnimationFrame(stripFrame);clearTimeout(wheelEnd);
-   sequence=i===0?order:order.filter(id=>id>=sections[i-1]&&id<(sections[i]??count));
-   stripActive=-1;
-   destination=position=i===0?2:Math.floor((sequence.length-1)/2);
-   wall.replaceChildren(...sequence.map(id=>cards.get(id)));
-   meter.replaceChildren(...sequence.map(()=>document.createElement('i')));
-   filters.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));
-   const label=picker.querySelector('span');
-   Object.assign(label.dataset,filters[i].dataset);
-   label.textContent=filters[i].textContent;
-   resizeStrip();
- }
- function toggleChoices(on){
-   choices.hidden=!on;picker.setAttribute('aria-expanded',String(on));
- }
- picker.onclick=()=>toggleChoices(choices.hidden);
- document.addEventListener('pointerdown',e=>{if(!e.target.closest('.sp-categories'))toggleChoices(false)});
- choices.parentElement.onkeydown=e=>{if(e.key==='Escape'){toggleChoices(false);picker.focus()}};
- filters.forEach((b,i)=>b.onclick=()=>{chooseGroup(i);toggleChoices(false);picker.focus({preventScroll:true})});
- chooseGroup(0);
- new ResizeObserver(resizeStrip).observe(wall);
- paging.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>slide(destination+(i?1:-1)));
- wall.onkeydown=e=>{
-   if(!['ArrowRight','ArrowLeft'].includes(e.key))return;
-   e.preventDefault();
-   slide(destination+(e.key==='ArrowRight'?1:-1));
-   cards.get(sequence[mod(destination,sequence.length)]).focus({preventScroll:true});
- };
- wall.addEventListener('wheel',e=>{
-   if(e.ctrlKey||!(Math.abs(e.deltaX)>Math.abs(e.deltaY)||e.shiftKey))return;
-   e.preventDefault();
-   cancelAnimationFrame(stripFrame);clearTimeout(wheelEnd);
-   position+=(e.deltaX||e.deltaY)/stepWidth;
-   drawStrip();
-   wheelEnd=setTimeout(()=>slide(Math.round(position)),110);
- },{passive:false});
- wall.onpointerdown=e=>{
-   if(!e.isPrimary||e.button!==0)return;
-   clearTimeout(wheelEnd);suppress=false;
-   gesture={id:e.pointerId,x:e.clientX,y:e.clientY,start:position};
- };
- wall.onpointermove=e=>{
-   if(!gesture||gesture.id!==e.pointerId)return;
-   const dx=e.clientX-gesture.x;
-   if(!suppress){
-     if(Math.abs(dx)<6||Math.abs(dx)<Math.abs(e.clientY-gesture.y))return;
-     cancelAnimationFrame(stripFrame);
-     suppress=true;wall.setPointerCapture(e.pointerId);
-     wall.classList.add('dragging');
-   }
-   position=gesture.start-dx/stepWidth;
-   drawStrip();
- };
- wall.onpointerup=wall.onpointercancel=e=>{
-   if(!gesture||gesture.id!==e.pointerId)return;
-   if(suppress){slide(Math.round(position));wall.classList.remove('dragging')}
-   gesture=null;
- };
- wall.addEventListener('click',e=>{if(suppress&&e.detail){e.preventDefault();e.stopPropagation();suppress=false}},true);
- const print=document.querySelector('.sp-botanical .sp-artwork');
  const board=document.querySelector('#sp-original');
- document.querySelector('.sp-read').onclick=()=>notes.showModal();
  document.querySelector('.sp-board').onclick=()=>board.showModal();
  board.onclick=e=>{if(e.target!==board.querySelector('img'))board.close()};
- let present=false;
- const visible=()=>present&&!gallery.open&&!notes.open&&!board.open&&!document.hidden;
- const illustration=flowerMotion(print,print.querySelector('img'),visible);
- function sync(){
-   illustration.stop();
-   print.style.animationPlayState=visible()?'running':'paused';
-   if(visible())illustration.start();
- }
- new IntersectionObserver(([entry])=>{present=entry.isIntersecting;sync()}).observe(print);
- const dialogs=new MutationObserver(sync);
- for(const dialog of [gallery,board,notes])dialogs.observe(dialog,{attributes:true,attributeFilter:['open']});
- document.addEventListener('visibilitychange',sync);
  function route(){if(location.hash==='#summer-gallery'&&!gallery.open)open(0)}
  addEventListener('hashchange',route);
  route();
