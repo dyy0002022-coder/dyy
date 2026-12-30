@@ -6,7 +6,7 @@
  <meta name="description" content="董盈盈商业作品集。Summer Passion 精油礼盒、盐池文旅视觉设计与中国金币杯蛇年纪念章设计。">
  <meta property="og:title" content="商业作品 / Commercial Work — Yingying Dong">
  <meta property="og:description" content="Packaging, cultural tourism and product design by Yingying Dong.">
- <meta property="og:image" content="https://dyy0002022-coder.github.io/dyy/assets/commercial/summer-passion-preview.webp">
+ <meta property="og:image" content="https://dyy0002022-coder.github.io/dyy/assets/lohaj/gift.webp">
  <title>商业作品 / Commercial Work — Yingying Dong</title>
  <link rel="icon" type="image/svg+xml" href="favicon.svg">
  <style>
@@ -27,18 +27,82 @@
  <style>
   .commercial-page { background: #fcfaf7; }
   .commercial-page .wrap { width: min(calc(100% - clamp(36px, 10vw, 160px)), 1380px); }
-  .commercial-page .commercial-intro.wrap { width:calc(100% - 112px); display:flex; align-items:center; gap:22px; padding:9px 0; min-height:58px; font:12px/1.4 var(--sans); }
-  .commercial-intro h1 { order:-1; margin:0; white-space:nowrap; font:400 22px/1.25 var(--serif); }
-  .commercial-back { color:#69665f; white-space:nowrap; }
-  .commercial-jumps { display:flex; align-items:center; flex-wrap:wrap; gap:0 24px; margin-left:auto; }
-  .commercial-intro a { padding:8px 0; text-decoration:none; }
-  .commercial-intro a:hover,.commercial-intro a:focus-visible { text-decoration:underline; text-underline-offset:4px; }
-  @media(max-width:800px) {
-    .commercial-page .commercial-intro.wrap { width:calc(100% - 36px); flex-wrap:wrap; justify-content:space-between; gap:0 12px; padding:5px 0; }
-    .commercial-intro h1 { font-size:18px; }
-    .commercial-jumps { width:100%; gap:0 14px; justify-content:space-between; }
-    html:lang(en) .commercial-jumps { gap:0 8px; font-size:11px; }
-    html:lang(en) .commercial-jumps a { max-width:31%; }
+  .commercial-page [hidden],.project-return[hidden] { display:none!important }
+  body:has(#commercial-projects:not([hidden])),body:has(#commercial-projects:not([hidden])) .nav,
+  #main.commercial-page:has(#commercial-projects:not([hidden])) {background:white}
+  body:has(#commercial-projects:not([hidden])) .nav {border:0}
+  #commercial-projects {
+    --space:calc(100svh - var(--nav-height));
+    --size:min(20vw,calc(var(--space) * .345),370px);
+    position:relative;margin:auto;max-width:1840px;height:var(--space);min-height:390px;
+  }
+  .embedded-project #commercial-projects {--space:100svh}
+  #projects-label,.project-return {
+    position:absolute;left:50%;transform:translateX(-50%);white-space:nowrap;
+    font:500 12px/1.4 var(--sans);letter-spacing:.07em;
+  }
+  #projects-label {top:calc(var(--nav-height) * -.5);transform:translate(-50%,-50%);z-index:21;pointer-events:none}
+  .embedded-project #projects-label {top:22px}
+  .project-return {top:50%;transform:translate(-50%,-50%);padding:10px}
+  .project-return:hover {opacity:.6}
+  .project-cover {position:absolute;width:var(--size);aspect-ratio:4/5;color:#171714;display:block}
+  .cover-photo {position:absolute;inset:0;display:block;overflow:hidden;background:#f7f6f3}
+  .cover-photo img {position:absolute;width:100%;height:auto;max-width:none}
+  .oils {left:12%;top:50%;transform:translateY(-50%)}
+  .oils img {height:100%;object-fit:cover}
+  .yanchi {right:17%;top:4%}
+  .yanchi img {width:255%;left:-32%;top:-175%}
+  .coin {left:46%;bottom:max(25px,5%)}
+  .coin img {width:339%;left:-117%;top:-130%}
+  .cover-caption {position:absolute;top:50%;left:calc(100% + 18px);transform:translateY(-50%);font:12px/1.65 var(--sans);white-space:nowrap}
+  .cover-caption strong {display:block;font-size:14px;font-weight:500}
+  .cover-caption>span {color:#6c6c67;font-size:11px;letter-spacing:.045em}
+  .yanchi .cover-caption {left:auto;right:calc(100% + 18px);text-align:right}
+  .project-cover small {position:absolute;top:calc(100% + 7px);left:0;font:10px/1.25 var(--sans);letter-spacing:.08em}
+  .yanchi small {top:0;left:calc(100% + 8px);writing-mode:vertical-rl}
+  @media(hover:hover) and (prefers-reduced-motion:no-preference){
+    .cover-photo {transition:transform .45s ease}
+    .project-cover:hover .cover-photo {transform:scale(1.022)}
+    .project-cover:hover strong {text-decoration:underline;text-underline-offset:4px}
+  }
+  @media(max-width:900px),(max-aspect-ratio:1/1){
+    #commercial-projects {--size:min(37vw,calc(var(--space) * .226));min-height:510px}
+    .oils {left:8%;top:5%;transform:none}
+    .yanchi {right:8%;top:50%;transform:translateY(-50%)}
+    .coin {left:12%;bottom:6%}
+    .project-cover small {top:0;left:-20px}
+    .yanchi small {left:calc(100% + 6px)}
+    .cover-caption {left:calc(100% + 13px)}
+    .yanchi .cover-caption {right:calc(100% + 13px)}
+    .cover-caption strong {font-size:13px}
+  }
+  @media(max-width:760px){
+    #projects-label {position:absolute;top:15px;left:8%;transform:none;font-size:11px}
+    .embedded-project #projects-label {top:15px}
+    .oils {top:43px}
+    .nav:has(.project-return:not([hidden])) .wordmark {display:none}
+    .nav:has(.project-return:not([hidden])) nav {margin-left:auto}
+    .project-return {left:16px;transform:translateY(-50%);font-size:11px;letter-spacing:0}
+    .project-cover small {font-size:9px;left:-17px}
+    .yanchi small {left:calc(100% + 5px)}
+  }
+  @media(max-height:600px) and (orientation:landscape){
+    #commercial-projects {--size:min(20vw,130px);min-height:390px}
+    .oils {left:6%;top:50%;transform:translateY(-50%)}
+    .yanchi {right:8%;top:6%;transform:none}
+    .coin {left:46%;bottom:6%}
+    .cover-caption {white-space:normal;width:104px}
+  }
+  #sp-coast {scroll-margin-top:-5px}
+  .embedded-project #sp-coast {scroll-margin-top:0}
+  .nav .lang,.nav .wordmark {white-space:nowrap}
+  @media(max-width:400px) {
+    .nav {padding-inline:14px}
+    .nav nav {gap:12px}
+    .nav .lang {padding-left:10px}
+  }
+  @media(max-height:600px) and (orientation:landscape) {
+    #commercial-projects {--size:min(20vw,calc(var(--space) * .328));min-height:265px}
   }
   .commercial-case { border-top: 1px solid #d9cbbd; padding: clamp(26px, 5vw, 68px) 0; scroll-margin-top: 12px; }
   .commercial-case h2 { font: 400 clamp(28px, 4.1vw, 60px)/1.16 var(--serif); letter-spacing: -.02em; }
@@ -110,6 +174,7 @@
  <a class="skip" href="#main">跳至内容 / Skip to content</a>
  <header class="nav">
   <a class="wordmark" href="index.html" aria-label="Yingying Dong home">YINGYING DONG<span>董盈盈</span></a>
+  <a hidden class="project-return" href="#commercial-projects" data-zh="← 商业作品" data-en="← Projects">← 商业作品</a>
   <nav aria-label="Main navigation">
    <a href="index.html#works"><span data-zh="作品" data-en="Works">作品</span></a>
    <a href="about.html"><span data-zh="关于" data-en="About">关于</span></a>
@@ -118,29 +183,37 @@
   </nav>
  </header>
  <main id="main" class="commercial-page">
-  <div class="commercial-intro wrap">
-   <a class="commercial-back" href="index.html#works"><span data-zh="← 全部作品" data-en="← All works">← 全部作品</span></a>
-   <h1 data-zh="商业作品" data-en="Commercial Work">商业作品</h1>
-   <nav class="commercial-jumps" aria-label="项目目录 / Projects">
-    <a href="#summer-passion">Summer Passion</a>
-    <a href="#yanchi"><span data-zh="游韵滩羊" data-en="Yanchi Cultural Tourism">游韵滩羊</span></a>
-    <a href="#year-of-the-snake"><span data-zh="中国金币杯" data-en="Year of the Snake">中国金币杯</span></a>
-   </nav>
-  </div>
-  <section class="commercial-case" id="summer-passion" aria-labelledby="summer-heading">
-   <div class="sp-coast">
-    <img class="sp-landscape" src="assets/lohaj/coast-hd.webp" width="1672" height="941" fetchpriority="high" alt="海岸与花卉磨砂瓶影 / Coastal landscape with a frosted floral bottle">
-    <div class="sp-mast">
-     <h2 id="summer-heading">Summer <i>Passion</i></h2>
-     <button type="button" class="sp-enter" data-gallery="0"><span data-zh="进入画廊" data-en="View gallery">进入画廊</span><sup>14</sup><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21L21 3M3 3H21V21"/></svg></button>
-    </div>
-    <a class="sp-down" href="#sp-overview" aria-label="下滑查看项目 / Project overview"><svg viewBox="0 0 24 36" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 1v32M2 23l10 10 10-10"/></svg></a>
-   </div>
+  <section id="commercial-projects" aria-labelledby="projects-label">
+   <h1 id="projects-label" data-zh="商业作品" data-en="Commercial Work">商业作品</h1>
+   <a class="project-cover oils" href="#summer-passion">
+    <span class="cover-photo"><img src="assets/lohaj/gift.webp" width="1122" height="1402" alt=""></span>
+    <span class="cover-caption"><strong>Summer Passion</strong><span data-zh="精油包装设计" data-en="Essential oil packaging">精油包装设计</span></span>
+    <small>01</small>
+   </a>
+   <a class="project-cover yanchi" href="#yanchi">
+    <span class="cover-photo"><img src="assets/commercial/yanchi-packaging.webp" width="3509" height="4961" alt=""></span>
+    <span class="cover-caption"><strong data-zh="游韵滩羊" data-en="Yanchi">游韵滩羊</strong><span data-zh="文旅视觉与文创" data-en="Tourism identity">文旅视觉与文创</span></span>
+    <small>02</small>
+   </a>
+   <a class="project-cover coin" href="#year-of-the-snake">
+    <span class="cover-photo"><img src="assets/commercial/year-of-the-snake.webp" width="3509" height="4961" alt=""></span>
+    <span class="cover-caption"><strong data-zh="中国金币杯" data-en="China Gold Coin Cup">中国金币杯</strong><span data-zh="蛇年纪念章设计" data-en="Year of the Snake">蛇年纪念章设计</span></span>
+    <small>03</small>
+   </a>
+  </section>
+  <section hidden class="commercial-case" id="summer-passion" aria-labelledby="summer-heading">
    <section class="sp-intro" id="sp-overview" aria-labelledby="sp-series">
     <img class="sp-water" src="assets/lohaj/tide.webp" alt="" width="1536" height="1024">
     <h3 hidden id="sp-series" data-zh="夏日香氛系列" data-en="Summer scents">夏日香氛系列</h3>
     <div class="sp-grid" role="group" aria-label="精油作品 / Essential oil collection"></div>
    </section>
+   <div id="sp-coast" class="sp-coast">
+    <img class="sp-landscape" src="assets/lohaj/coast-hd.webp" width="1672" height="941" loading="lazy" alt="海岸与花卉磨砂瓶影 / Coastal landscape with a frosted floral bottle">
+    <div class="sp-mast">
+     <h2 id="summer-heading">Summer <i>Passion</i></h2>
+     <button type="button" class="sp-enter" data-gallery="0"><span data-zh="进入画廊" data-en="View gallery">进入画廊</span><sup>14</sup><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 21L21 3M3 3H21V21"/></svg></button>
+    </div>
+   </div>
   </section>
   <dialog id="sp-original" aria-label="包装展板 / Packaging board">
    <img src="assets/commercial/summer-passion-preview.webp" width="899" height="600" alt="六款精油瓶标与礼盒 / Labels and gift box">
@@ -191,9 +264,7 @@
      <button class="sp-board" data-zh="包装展板 ↗" data-en="Packaging board ↗" aria-haspopup="dialog">包装展板 ↗</button>
     </article>
   </dialog>
-  <script src="assets/lohaj/content.js"></script>
-  <script src="assets/lohaj/gallery.js?v=six3"></script>
-  <section class="commercial-case wrap" id="yanchi" aria-labelledby="yanchi-heading">
+  <section hidden class="commercial-case wrap" id="yanchi" aria-labelledby="yanchi-heading">
    <div class="commercial-copy">
     <h2 id="yanchi-heading" data-zh="游韵滩羊" data-en="Yanchi Cultural Tourism">游韵滩羊</h2>
     <p data-zh="盐池县文旅视觉与文创设计。将滩羊、长城关与传统九曲图案融入品牌标志，结合盐池景观的色彩，延展至产品包装、海报和旅游纪念品。" data-en="A visual identity and product design project for cultural tourism in Yanchi County. The mark brings together the local Tan sheep, a Great Wall gate and the traditional Jiuqu pattern. Colours drawn from the salt ponds carry through to packaging, posters and souvenirs.">盐池县文旅视觉与文创设计。将滩羊、长城关与传统九曲图案融入品牌标志，结合盐池景观的色彩，延展至产品包装、海报和旅游纪念品。</p>
@@ -222,7 +293,7 @@
  </figure>
    </div>
   </section>
-  <section class="commercial-case commercial-split wrap" id="year-of-the-snake" aria-labelledby="snake-heading">
+  <section hidden class="commercial-case commercial-split wrap" id="year-of-the-snake" aria-labelledby="snake-heading">
    <div class="commercial-copy">
     <h2 id="snake-heading" data-zh="中国金币杯 · 蛇年纪念章" data-en="Year of the Snake">中国金币杯 · 蛇年纪念章</h2>
     <p data-zh="以生肖蛇为主体，将纪念币图案与中国传统纹饰结合，展开纪念章正反面、线稿及金色效果图的设计。" data-en="A Year of the Snake medallion concept for the China Gold Coin Cup. The design combines motifs from commemorative coins with traditional Chinese ornament and develops both faces through line drawings, colour artwork and gold-finish mockups.">以生肖蛇为主体，将纪念币图案与中国传统纹饰结合，展开纪念章正反面、线稿及金色效果图的设计。</p>
@@ -238,6 +309,38 @@
    </div>
   </section>
  </main>
+ <script>
+(() => {
+ const list=document.querySelector('#commercial-projects');
+ const projects=[...document.querySelectorAll('main > .commercial-case')];
+ const back=document.querySelector('.project-return');
+ const oilHashes=['#sp-overview','#summer-gallery','#sp-coast'];
+ function render(hash){
+   const id=oilHashes.includes(hash)?'summer-passion':hash.slice(1);
+   const active=projects.find(el=>el.id===id);
+   if(!active && hash && !['#commercial-projects','#main','#top'].includes(hash))return;
+   list.hidden=!!active;
+   back.hidden=!active;
+   projects.forEach(el=>el.hidden=el!==active);
+   if(hash==='#sp-coast')document.getElementById('sp-coast').scrollIntoView({behavior:'instant'});
+   else window.scrollTo({top:0,behavior:'instant'});
+ }
+ window.addEventListener('hashchange',()=>render(location.hash));
+ // The home page may embed a saved copy with no independent URL.
+ if(location.protocol==='about:'){
+   document.addEventListener('click',event=>{
+     const a=event.target.closest('a[href^="#"]');
+     if(!a)return;
+     event.preventDefault();
+     render(a.getAttribute('href'));
+   },true);
+   window.addEventListener('commercial-route',e=>render(e.detail));
+ }
+ render(location.hash);
+})();
+</script>
+ <script src="assets/lohaj/content.js"></script>
+ <script src="assets/lohaj/gallery.js?v=six3"></script>
  <footer id="contact">
   <div class="foot-top"><div><p class="eyebrow">GET IN TOUCH</p><h2 data-zh="联系" data-en="Contact">联系</h2></div><a class="email" href="mailto:dyy0002022@163.com">dyy0002022@163.com ↗</a></div>
   <div class="foot-bottom"><span>© 2026 Yingying Dong</span><a href="#top"><span data-zh="回到顶部 ↑" data-en="Back to top ↑">回到顶部 ↑</span></a></div>
